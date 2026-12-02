@@ -1486,10 +1486,7 @@ firestore.collection("chat_requests").document(id).set(m);
 });
 }
 private boolean messageVisible(DocumentSnapshot d){
-String exp=safeString(d,"sender");
-if(senderUid!=null&&senderUid.equals(exp))return true;
-if("none".equals(statutDemande)||"accepted".equals(statutDemande))return true;
-return "pending".equals(statutDemande)&&senderUid!=null&&senderUid.equals(demandeFrom);
+return true;
 }
 private void afficherCarteDemande(){
 if(demandeFrom==null||demandeFrom.equals(senderUid)||!"pending".equals(statutDemande))return;
@@ -1602,7 +1599,7 @@ d.getReference().update(updates);
 }
 private void afficherBulleMessage(DocumentSnapshot d){
 if(masqueePourMoi(d))return;
-// if(!messageVisible(d))return;
+if(!messageVisible(d))return;
 String sender=safeString(d,"sender");
 String type=safeString(d,"type");
 String text=safeString(d,"text");
