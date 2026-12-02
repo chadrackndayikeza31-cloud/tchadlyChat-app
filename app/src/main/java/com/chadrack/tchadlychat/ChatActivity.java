@@ -1580,7 +1580,7 @@ synchronized(sentDocuments){sentDocuments.clear();for(DocumentSnapshot d:s.getDo
 afficherMessagesCombines();
 });
 receivedMessagesListener=received.addSnapshotListener((s,e)->{
-if(e!=null||s==null)return;
+if(e!=null){toast("Erreur messages: "+e.getMessage());return;}if(s==null)return;
 synchronized(receivedDocuments){receivedDocuments.clear();for(DocumentSnapshot d:s.getDocuments())receivedDocuments.put(d.getId(),d);}
 afficherMessagesCombines();
 marquerRecusCommeVus();
