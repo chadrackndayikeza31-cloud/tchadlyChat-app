@@ -1577,11 +1577,13 @@ Query received=firestore.collection("private_messages").whereEqualTo("sender",re
 sentMessagesListener=sent.addSnapshotListener((s,e)->{
 if(e!=null||s==null)return;
 synchronized(sentDocuments){sentDocuments.clear();for(DocumentSnapshot d:s.getDocuments())sentDocuments.put(d.getId(),d);}
+toast("Envoyes: "+s.size());
 afficherMessagesCombines();
 });
 receivedMessagesListener=received.addSnapshotListener((s,e)->{
 if(e!=null){toast("Erreur messages: "+e.getMessage());return;}if(s==null)return;
 synchronized(receivedDocuments){receivedDocuments.clear();for(DocumentSnapshot d:s.getDocuments())receivedDocuments.put(d.getId(),d);}
+toast("Recus: "+s.size());
 afficherMessagesCombines();
 marquerRecusCommeVus();
 });
