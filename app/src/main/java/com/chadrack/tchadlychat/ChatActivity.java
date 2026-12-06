@@ -1564,6 +1564,7 @@ d.getReference().update(updates);
 }
 }
 private void chargerMessages(){
+toast("chargerMessages");
 if(senderUid==null&&FirebaseAuth.getInstance().getCurrentUser()!=null)senderUid=FirebaseAuth.getInstance().getCurrentUser().getUid();
 if(firestore==null)firestore=FirebaseFirestore.getInstance();
 toast("Chargement: "+(senderUid==null?"sans-id":"ok"));
