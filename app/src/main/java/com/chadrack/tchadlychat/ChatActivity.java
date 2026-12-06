@@ -1552,42 +1552,6 @@ runOnUiThread(()->firestore.collection("private_messages").add(m).addOnSuccessLi
 }catch(Exception|OutOfMemoryError e){toast("Impossible de préparer l'image.");}
 });}catch(Exception e){toast("Service d'envoi indisponible.");}
 }
-private void afficherMessagesCombines(){
-if(!activityActive())return;
-Map<String,DocumentSnapshot> combined=new HashMap<>();
-synchronized(sentDocuments){combined.putAll(sentDocuments);}
-synchronized(receivedDocuments){combined.putAll(receivedDocuments);}
-List<DocumentSnapshot> list=new ArrayList<>(combined.values());
-Collections.sort(list,Comparator.comparingLong(d->safeTimestamp(d,"timestamp")));
-runOnUiThread(()->{
-if(!activityActive()||layoutMessages==null)return;
-layoutMessages.removeAllViews();
-for(DocumentSnapshot d:list)afficherBulleMessage(d);
-afficherCarteDemande();
-rafraichirBulleUpload();
-scrollMessages.post(()->scrollMessages.fullScroll(View.FOCUS_DOWN));
-});
-}
-private void chargerMessages(){
-if(firestore==null||senderUid==null||receiverUid==null)return;
-if(sentMessagesListener!=null)sentMessagesListener.remove();
-if(receivedMessagesListener!=null)receivedMessagesListener.remove();
-Query sent=firestore.collection("private_messages").whereEqualTo("sender",senderUid).whereEqualTo("receiver",receiverUid);
-Query received=firestore.collection("private_messages").whereEqualTo("sender",receiverUid).whereEqualTo("receiver",senderUid);
-sentMessagesListener=sent.addSnapshotListener((s,e)->{
-if(e!=null){toast("Erreur: "+e.getMessage());return;}if(s==null)return;
-synchronized(sentDocuments){sentDocuments.clear();for(DocumentSnapshot d:s.getDocuments())sentDocuments.put(d.getId(),d);}
-toast("Envoyes: "+s.size());
-afficherMessagesCombines();
-});
-receivedMessagesListener=received.addSnapshotListener((s,e)->{
-if(e!=null){toast("Erreur messages: "+e.getMessage());return;}if(s==null)return;
-synchronized(receivedDocuments){receivedDocuments.clear();for(DocumentSnapshot d:s.getDocuments())receivedDocuments.put(d.getId(),d);}
-toast("Recus: "+s.size());
-afficherMessagesCombines();
-marquerRecusCommeVus();
-});
-}
 private void marquerRecusCommeVus(){
 if(!premierPlan||firestore==null)return;
 List<DocumentSnapshot> liste;
@@ -1598,6 +1562,52 @@ Map<String,Object> updates=new HashMap<>();
 updates.put("delivered",true);updates.put("seen",true);
 d.getReference().update(updates);
 }
+}
+private void chargerMessages(){
+if(firestore==null||senderUid==null||receiverUid==null)return;
+if(sentMessagesListener!=null)sentMessagesListener.remove();
+if(receivedMessagesListener!=null)receivedMessagesListener.remove();
+sentMessagesListener=firestore.collection("private_messages")
+.whereEqualTo("sender",senderUid)
+.whereEqualTo("receiver",receiverUid)
+.addSnapshotListener((s,e)->{
+if(e!=null){erreurMessages(e);return;}
+if(s==null)return;
+synchronized(sentDocuments){sentDocuments.clear();for(DocumentSnapshot d:s.getDocuments())sentDocuments.put(d.getId(),d);}
+afficherMessagesCombines();
+});
+receivedMessagesListener=firestore.collection("private_messages")
+.whereEqualTo("sender",receiverUid)
+.whereEqualTo("receiver",senderUid)
+.addSnapshotListener((s,e)->{
+if(e!=null){erreurMessages(e);return;}
+if(s==null)return;
+synchronized(receivedDocuments){receivedDocuments.clear();for(DocumentSnapshot d:s.getDocuments())receivedDocuments.put(d.getId(),d);}
+afficherMessagesCombines();
+marquerRecusCommeVus();
+});
+}
+private void erreurMessages(final Exception e){
+runOnUiThread(()->toast("Erreur messages: "+(e.getMessage()==null?"inconnue":e.getMessage())));
+}
+private void afficherMessagesCombines(){
+if(!activityActive())return;
+final Map<String,DocumentSnapshot> combined=new HashMap<>();
+synchronized(sentDocuments){combined.putAll(sentDocuments);}
+synchronized(receivedDocuments){combined.putAll(receivedDocuments);}
+final List<DocumentSnapshot> list=new ArrayList<>(combined.values());
+Collections.sort(list,(x,y)->Long.compare(safeTimestamp(x,"timestamp"),safeTimestamp(y,"timestamp")));
+runOnUiThread(()->{
+if(!activityActive()||layoutMessages==null)return;
+layoutMessages.removeAllViews();
+for(DocumentSnapshot d:list){
+try{afficherBulleMessage(d);}
+catch(Exception ex){android.util.Log.e("CHAT_MSG","Bulle: "+ex.getMessage(),ex);}
+}
+afficherCarteDemande();
+rafraichirBulleUpload();
+scrollMessages.post(()->scrollMessages.fullScroll(View.FOCUS_DOWN));
+});
 }
 private void afficherBulleMessage(DocumentSnapshot d){
 if(masqueePourMoi(d))return;
