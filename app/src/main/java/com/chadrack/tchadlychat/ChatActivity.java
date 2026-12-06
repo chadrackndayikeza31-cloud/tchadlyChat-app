@@ -1564,6 +1564,9 @@ d.getReference().update(updates);
 }
 }
 private void chargerMessages(){
+if(senderUid==null&&FirebaseAuth.getInstance().getCurrentUser()!=null)senderUid=FirebaseAuth.getInstance().getCurrentUser().getUid();
+if(firestore==null)firestore=FirebaseFirestore.getInstance();
+toast("Chargement: "+(senderUid==null?"sans-id":"ok"));
 if(firestore==null||senderUid==null||receiverUid==null)return;
 if(sentMessagesListener!=null)sentMessagesListener.remove();
 if(receivedMessagesListener!=null)receivedMessagesListener.remove();
