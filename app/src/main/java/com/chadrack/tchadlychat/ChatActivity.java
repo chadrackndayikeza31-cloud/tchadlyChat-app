@@ -1597,6 +1597,7 @@ synchronized(sentDocuments){combined.putAll(sentDocuments);}
 synchronized(receivedDocuments){combined.putAll(receivedDocuments);}
 final List<DocumentSnapshot> list=new ArrayList<>(combined.values());
 Collections.sort(list,(x,y)->Long.compare(safeTimestamp(x,"timestamp"),safeTimestamp(y,"timestamp")));
+toast("Total: "+list.size());android.util.Log.w("CHAT_MSG","total="+list.size());
 runOnUiThread(()->{
 if(!activityActive()||layoutMessages==null)return;
 layoutMessages.removeAllViews();
