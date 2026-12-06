@@ -1575,7 +1575,7 @@ if(receivedMessagesListener!=null)receivedMessagesListener.remove();
 Query sent=firestore.collection("private_messages").whereEqualTo("sender",senderUid).whereEqualTo("receiver",receiverUid);
 Query received=firestore.collection("private_messages").whereEqualTo("sender",receiverUid).whereEqualTo("receiver",senderUid);
 sentMessagesListener=sent.addSnapshotListener((s,e)->{
-if(e!=null||s==null)return;
+if(e!=null){toast("Erreur: "+e.getMessage());return;}if(s==null)return;
 synchronized(sentDocuments){sentDocuments.clear();for(DocumentSnapshot d:s.getDocuments())sentDocuments.put(d.getId(),d);}
 toast("Envoyes: "+s.size());
 afficherMessagesCombines();
