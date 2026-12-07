@@ -1,8 +1,4 @@
-package com.chadrack.tchadlychat;import android.app.Activity;
-import android.content.Intent;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.Color;
+package com.chadrack.tchadlychat;import android.app.Activity;import android.content.Intent;import android.graphics.Bitmap;import android.graphics.BitmapFactory;import android.graphics.Color;
 import android.graphics.Outline;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -34,7 +30,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 public class DiscussionsActivity extends Activity{
-private static class Conv{String partner;long time;String texte;}
+private static final int SEUIL_BADGE=3;
+private static class Conv{String partner;long time;String texte;int nonLus;}
 private String moi;
 private String filtre="";
 private FirebaseFirestore db;
@@ -43,7 +40,8 @@ private ListenerRegistration regEnvoyes,regRecus;
 private List<DocumentSnapshot> envoyes=new ArrayList<>();
 private List<DocumentSnapshot> recus=new ArrayList<>();
 private final Map<String,Conv> conv=new HashMap<>();
-private final Map<String,String> pseudos=new HashMap<>();@Override
+private final Map<String,String> pseudos=new HashMap<>();
+@Override
 protected void onCreate(Bundle b){
 super.onCreate(b);
 FirebaseUser u=FirebaseAuth.getInstance().getCurrentUser();
@@ -55,8 +53,7 @@ root.setBackgroundColor(Color.rgb(12,16,26));
 ScrollView sv=new ScrollView(this);
 liste=new LinearLayout(this);
 liste.setOrientation(LinearLayout.VERTICAL);
-liste.setPadding(dp(12),dp(4),dp(12),dp(70));
-sv.addView(liste);
+liste.setPadding(dp(12),dp(4),dp(12),dp(70));sv.addView(liste);
 FrameLayout.LayoutParams lpSv=new FrameLayout.LayoutParams(-1,-1);
 lpSv.topMargin=dp(108);
 root.addView(sv,lpSv);
@@ -90,7 +87,8 @@ public void beforeTextChanged(CharSequence s,int st,int c,int a){}
 @Override
 public void onTextChanged(CharSequence s,int st,int bf,int c){
 filtre=s.toString().trim().toLowerCase(Locale.ROOT);
-afficher();}
+afficher();
+}
 @Override
 public void afterTextChanged(Editable s){}
 });
@@ -140,8 +138,10 @@ c=new Conv();
 c.partner=partner;
 c.time=0L;
 c.texte="";
+c.nonLus=0;
 conv.put(partner,c);
 }
+if(partner.equals(d.getString("sender"))&&!Boolean.TRUE.equals(d.getBoolean("seen")))c.nonLus++;
 if(t>=c.time){
 c.time=t;
 c.texte=apercu(d);
@@ -154,7 +154,8 @@ if("video".equals(type))return "🎥 Vidéo";
 if("audio".equals(type))return "🎤 Message vocal";
 if("document".equals(type))return "📄 Document";
 String t=d.getString("text");
-return t==null?"":t;}
+return t==null?"":t;
+}
 private void afficher(){
 liste.removeAllViews();
 List<Conv> l=new ArrayList<>(conv.values());
@@ -163,8 +164,7 @@ for(Conv c:l){
 if(!filtre.isEmpty()){
 String p=pseudos.get(c.partner);
 if(p==null||!p.toLowerCase(Locale.ROOT).contains(filtre))continue;
-}
-liste.addView(ligne(c));
+}liste.addView(ligne(c));
 }
 }
 private LinearLayout ligne(final Conv c){
@@ -206,13 +206,29 @@ final TextView apercu=new TextView(this);
 apercu.setText(c.texte);
 apercu.setTextColor(Color.rgb(150,165,185));
 apercu.setTextSize(13);
-apercu.setMaxLines(1);apercu.setEllipsize(android.text.TextUtils.TruncateAt.END);
+apercu.setMaxLines(1);
+apercu.setEllipsize(android.text.TextUtils.TruncateAt.END);
 info.addView(apercu);
 TextView temps=new TextView(this);
 temps.setText(tempsEcoule(c.time));
 temps.setTextColor(Color.rgb(150,165,185));
 temps.setTextSize(12);
 row.addView(temps);
+if(c.nonLus>=SEUIL_BADGE){
+TextView badge=new TextView(this);
+badge.setText(String.valueOf(c.nonLus));
+badge.setTextColor(Color.WHITE);
+badge.setTextSize(12);
+badge.setTypeface(null,Typeface.BOLD);badge.setGravity(Gravity.CENTER);
+badge.setPadding(dp(8),dp(2),dp(8),dp(2));
+GradientDrawable g=new GradientDrawable();
+g.setCornerRadius(dp(12));
+g.setColor(Color.rgb(46,180,95));
+badge.setBackground(g);
+LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-2,-2);
+bp.setMargins(dp(8),0,0,0);
+row.addView(badge,bp);
+}
 row.setOnClickListener(v->{
 Intent i=new Intent(this,ChatActivity.class);
 i.putExtra("receiverUid",c.partner);
@@ -274,8 +290,10 @@ db.collection("chat_requests").document(id).update("status",statut)
 .addOnFailureListener(e->Toast.makeText(this,"Action impossible.",Toast.LENGTH_SHORT).show());
 }
 private void chargerProfil(final String uid,final TextView nom,final ImageView av){
-if(pseudos.containsKey(uid))nom.setText(pseudos.get(uid));
-av.setImageBitmap(AvatarUtil.creer(pseudos.containsKey(uid)?pseudos.get(uid):null));
+if(pseudos.containsKey(uid)){
+nom.setText(pseudos.get(uid));
+av.setImageBitmap(AvatarUtil.creer(pseudos.get(uid)));
+}
 db.collection("users").document(uid).get().addOnSuccessListener(us->{
 String p=us.getString("pseudo");
 String v=p==null?"Utilisateur":p;
