@@ -275,13 +275,14 @@ db.collection("chat_requests").document(id).update("status",statut)
 }
 private void chargerProfil(final String uid,final TextView nom,final ImageView av){
 if(pseudos.containsKey(uid))nom.setText(pseudos.get(uid));
+av.setImageBitmap(AvatarUtil.creer(pseudos.containsKey(uid)?pseudos.get(uid):null));
 db.collection("users").document(uid).get().addOnSuccessListener(us->{
 String p=us.getString("pseudo");
 String v=p==null?"Utilisateur":p;
 pseudos.put(uid,v);
 nom.setText(v);
 Bitmap bm=decoder(us.getString("photoBase64"));
-if(bm!=null)av.setImageBitmap(bm);
+av.setImageBitmap(bm!=null?bm:AvatarUtil.creer(v));
 if(!filtre.isEmpty())afficher();
 });
 }
