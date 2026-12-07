@@ -385,7 +385,7 @@ firestore.collection("private_messages").add(m).addOnSuccessListener(ref->{if(ac
 }
 private void envoyerNotification(String messageId){
 if(messageId==null||messageId.trim().isEmpty())return;
-try{notificationExecutor.execute(()->notifierServeur(messageId));}catch(Exception ignored){}
+try{new Thread(()->notifierServeur(messageId)).start();}catch(Exception ignored){}
 }
 private void demarrerAppel(String type){
 if(!permissionsAppelOk())return;
@@ -399,7 +399,8 @@ appel.put("status","ringing");
 appel.put("channel",channel);
 appel.put("createdAt",Timestamp.now());
 firestore.collection("calls").add(appel).addOnSuccessListener(ref->{
-notificationExecutor.execute(()->notifierAppel(ref.getId()));
+new Thread(()->notifierAppel(ref.getId())).start();
+if(!activityActive())return;
 Intent i=new Intent(ChatActivity.this,CallActivity.class);
 i.putExtra("callId",ref.getId());
 i.putExtra("channel",channel);
