@@ -130,7 +130,7 @@ if(partner==null||partner.equals(moi))return;
 if(Boolean.TRUE.equals(d.getBoolean("deleted")))return;
 Object h=d.get("hiddenFor");
 if(h instanceof List&&((List<?>)h).contains(moi))return;
-Timestamp ts=d.getTimestamp("createdAt");
+Timestamp ts=d.getTimestamp("timestamp");if(ts==null)ts=d.getTimestamp("createdAt");
 long t=ts==null?0L:ts.toDate().getTime();
 Conv c=conv.get(partner);
 if(c==null){
