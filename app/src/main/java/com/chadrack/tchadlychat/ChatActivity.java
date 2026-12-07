@@ -401,6 +401,7 @@ appel.put("createdAt",Timestamp.now());
 firestore.collection("calls").add(appel).addOnSuccessListener(ref->{
 new Thread(()->notifierAppel(ref.getId())).start();
 if(!activityActive())return;
+if(!activityActive())return;
 Intent i=new Intent(ChatActivity.this,CallActivity.class);
 i.putExtra("callId",ref.getId());
 i.putExtra("channel",channel);
