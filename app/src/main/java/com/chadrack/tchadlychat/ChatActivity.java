@@ -132,6 +132,7 @@ ui=new WeakReference<>(this);
 tvNomUtilisateur.setText(receiverPseudo);
 creerHeaderProfil();
 chargerProfilUtilisateur();
+ecouterStatutReceveur();
 chargerMonPseudo();
 enregistrerTokenFCM();
 if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},REQUEST_NOTIFICATION_PERMISSION);
@@ -281,8 +282,16 @@ tvNomUtilisateur.setTextSize(18);
 tvNomUtilisateur.setTextColor(Color.YELLOW);
 tvNomUtilisateur.setTypeface(null,Typeface.BOLD);
 headerChat.addView(imageProfil);
-tvNomUtilisateur.setLayoutParams(new LinearLayout.LayoutParams(0,LinearLayout.LayoutParams.WRAP_CONTENT,1f));
-headerChat.addView(tvNomUtilisateur);
+tvNomUtilisateur.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,LinearLayout.LayoutParams.WRAP_CONTENT));
+LinearLayout colNom=new LinearLayout(this);
+colNom.setOrientation(LinearLayout.VERTICAL);
+colNom.addView(tvNomUtilisateur);
+tvStatutHeader=new TextView(this);
+tvStatutHeader.setTextSize(12);
+tvStatutHeader.setText("Hors ligne");
+tvStatutHeader.setTextColor(Color.rgb(150,165,185));
+colNom.addView(tvStatutHeader);
+headerChat.addView(colNom,new LinearLayout.LayoutParams(0,LinearLayout.LayoutParams.WRAP_CONTENT,1f));
 tvNomUtilisateur.setOnClickListener(v->ouvrirProfil());
 headerChat.addView(creerBoutonAppel("📞","audio"));
 headerChat.addView(creerBoutonAppel("🎥","video"));
@@ -302,6 +311,32 @@ p.setMargins(dp(6),0,0,0);
 b.setLayoutParams(p);
 b.setOnClickListener(v->demarrerAppel(type));
 return b;
+}
+private TextView tvStatutHeader;
+private ListenerRegistration statutListener;
+private DocumentSnapshot dernierDocReceveur;
+private final Runnable rafraichirStatutRunnable=new Runnable(){
+@Override
+public void run(){
+majStatutHeader();
+MAIN.postDelayed(this,30000L);
+}
+};
+private void majStatutHeader(){
+if(tvStatutHeader==null||dernierDocReceveur==null)return;
+tvStatutHeader.setText(Statut.texte(dernierDocReceveur));
+tvStatutHeader.setTextColor(Statut.enLigne(dernierDocReceveur)?Color.rgb(40,220,125):Color.rgb(150,165,185));
+}
+private void ecouterStatutReceveur(){
+if(firestore==null||receiverUid==null)return;
+if(statutListener!=null)statutListener.remove();
+statutListener=firestore.collection("users").document(receiverUid).addSnapshotListener((d,e)->{
+if(e!=null||d==null||!d.exists())return;
+dernierDocReceveur=d;
+majStatutHeader();
+});
+MAIN.removeCallbacks(rafraichirStatutRunnable);
+MAIN.postDelayed(rafraichirStatutRunnable,30000L);
 }
 private void chargerProfilUtilisateur(){
 if(receiverUid==null||firestore==null)return;
@@ -1893,6 +1928,8 @@ try{notificationExecutor.shutdown();}catch(Exception ignored){}
 try{mediaExecutor.shutdown();}catch(Exception ignored){}
 if(saisieListener!=null)saisieListener.remove();
 if(demandeListener!=null)demandeListener.remove();
+MAIN.removeCallbacks(rafraichirStatutRunnable);
+if(statutListener!=null)statutListener.remove();
 super.onDestroy();
 }
 }
