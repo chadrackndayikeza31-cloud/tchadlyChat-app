@@ -87,6 +87,7 @@ public class HomeActivity extends Activity {
         currentUid=user.getUid();
         lireModeTransfert();
         creerBoutonDeconnexion();
+TokenFCM.enregistrer();
 BarreNav.ajouter(this,BarreNav.GROUPES);
         demanderPermissionNotification();
         enregistrerFcmToken();
