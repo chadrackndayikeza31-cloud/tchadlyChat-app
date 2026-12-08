@@ -13,7 +13,7 @@ String t=texte==null?"":texte;
 TextView tv=new TextView(c);
 tv.setText(t);
 tv.setTextColor(Color.WHITE);
-tv.setTextSize(16);
+tv.setTextSize(16*Theme.facteur(c));
 tv.setLinkTextColor(Color.rgb(120,190,255));
 Linkify.addLinks(tv,Linkify.WEB_URLS);
 parent.addView(tv);

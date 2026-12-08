@@ -144,6 +144,7 @@ etMessage.addTextChangedListener(new TextWatcher(){
 });
 btnEnvoyer.setOnClickListener(v->{if(isRecording){arreterEnregistrement();return;}String t=etMessage.getText().toString().trim();if(t.isEmpty())commencerEnregistrement();else envoyerMessage();});
 btnImage.setOnClickListener(v->choisirMedia());
+btnEnvoyer.setOnTouchListener((vv,ev)->{if(ev.getAction()==MotionEvent.ACTION_DOWN)vv.animate().scaleX(0.9f).scaleY(0.9f).setDuration(80).start();else if(ev.getAction()==MotionEvent.ACTION_UP||ev.getAction()==MotionEvent.ACTION_CANCEL)vv.animate().scaleX(1f).scaleY(1f).setDuration(120).start();return false;});
 styliserBarreSaisie();
 restaurerBrouillon();
 ecouterDemande();
