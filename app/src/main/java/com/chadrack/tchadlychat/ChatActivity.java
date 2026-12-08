@@ -173,9 +173,9 @@ private LinearLayout creerBubble(boolean mien){
 LinearLayout bubble=new LinearLayout(this);
 bubble.setOrientation(LinearLayout.VERTICAL);
 bubble.setPadding(dp(16),dp(10),dp(16),dp(8));
-bubble.setBackground(formeBulle(mien?Color.rgb(46,180,95):Color.rgb(125,70,180),20));
+bubble.setBackground(formeBulle(mien?Color.rgb(100,40,230):Color.rgb(40,44,56),20));
 LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,LinearLayout.LayoutParams.WRAP_CONTENT);
-params.setMargins(dp(8),dp(5),dp(8),dp(2));
+params.setMargins(dp(12),dp(8),dp(12),dp(4));
 bubble.setLayoutParams(params);
 return bubble;
 }
@@ -298,6 +298,7 @@ headerChat.addView(creerBoutonAppel("📞","audio"));
 headerChat.addView(creerBoutonAppel("🎥","video"));
 headerChat.addView(creerBoutonRecherche());
 headerChat.setLayoutParams(new LinearLayout.LayoutParams(-1,-2));
+headerChat.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{Color.rgb(20,28,40),Color.rgb(40,22,70)}));
 if(index>=0&&index<=parent.getChildCount())parent.addView(headerChat,index);else parent.addView(headerChat,0);
 }
 private TextView creerBoutonAppel(String texte,String type){
