@@ -49,6 +49,8 @@ public class MainActivity extends Activity {
         }
 
         setContentView(R.layout.activity_main);
+        findViewById(android.R.id.content).setAlpha(0f);
+        findViewById(android.R.id.content).animate().alpha(1f).setDuration(700).start();
         CrashHandler.afficherSiExiste(this);
 
         etPseudo = findViewById(R.id.etPseudo);
