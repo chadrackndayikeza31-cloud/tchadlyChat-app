@@ -1740,6 +1740,23 @@ ajouterInfos(bubble,mine,timestamp,safeBoolean(d,"delivered"),safeBoolean(d,"see
 layout.addView(bubble);
 layoutMessages.addView(layout);
 bubble.setOnLongClickListener(v->{afficherActionsMessage(d);return true;});
+attacherGlissementReponse(bubble,d);
+}
+private void attacherGlissementReponse(final View v,final DocumentSnapshot d){
+final float[] debut=new float[2];
+final boolean[] glisse=new boolean[1];
+v.setOnTouchListener((view,ev)->{
+int action=ev.getActionMasked();
+if(action==MotionEvent.ACTION_DOWN){debut[0]=ev.getRawX();debut[1]=ev.getRawY();glisse[0]=false;return false;}
+if(action==MotionEvent.ACTION_MOVE){
+float dx=ev.getRawX()-debut[0];
+float dy=Math.abs(ev.getRawY()-debut[1]);
+if(!glisse[0]&&dx>dp(70)&&dy<dp(30)){glisse[0]=true;preparerReponse(d);return true;}
+return glisse[0];
+}
+if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL){boolean r=glisse[0];glisse[0]=false;return r;}
+return glisse[0];
+});
 }
 private void afficherActionsMessage(DocumentSnapshot d){
 boolean mine=senderUid.equals(safeString(d,"sender"));

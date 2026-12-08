@@ -61,7 +61,7 @@ if(type==null||type.trim().isEmpty())type="text";
 createNotificationChannel();
 boolean isTextMessage="text".equalsIgnoreCase(type);
 int notificationId=(messageId!=null&&!messageId.trim().isEmpty())?(messageId.hashCode()&0x7fffffff):(int)(System.currentTimeMillis()&0x7fffffff);
-Intent openIntent=new Intent(this,HomeActivity.class);
+Intent openIntent=new Intent(this,"post".equals(type)?PostsActivity.class:HomeActivity.class);
 openIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
 PendingIntent openPendingIntent=PendingIntent.getActivity(this,notificationId,openIntent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
 NotificationCompat.Builder builder=new NotificationCompat.Builder(this,CHANNEL_ID)
