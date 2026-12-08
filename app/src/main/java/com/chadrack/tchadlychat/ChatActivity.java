@@ -179,7 +179,7 @@ params.setMargins(dp(8),dp(5),dp(8),dp(2));
 bubble.setLayoutParams(params);
 return bubble;
 }
-private void ajouterInfos(LinearLayout bubble,boolean mien,long timestamp,boolean delivered,boolean seen,boolean edited){
+private void ajouterInfos(LinearLayout bubble,boolean mien,long timestamp,boolean delivered,boolean seen,boolean edited,boolean enAttente){
 LinearLayout infoLayout=new LinearLayout(this);
 infoLayout.setOrientation(LinearLayout.HORIZONTAL);
 infoLayout.setGravity(Gravity.END);
@@ -197,7 +197,7 @@ heure.setTextColor(Color.argb(210,255,255,255));
 infoLayout.addView(heure);
 if(mien){
 TextView ticks=new TextView(this);
-if(seen){ticks.setText("  ✓✓");ticks.setTextColor(Color.rgb(30,150,255));}
+if(enAttente){ticks.setText("  🕒");ticks.setTextColor(Color.WHITE);}else if(seen){ticks.setText("  ✓✓");ticks.setTextColor(Color.rgb(30,150,255));}
 else if(delivered){ticks.setText("  ✓✓");ticks.setTextColor(Color.WHITE);}
 else{ticks.setText("  ✓");ticks.setTextColor(Color.WHITE);}
 ticks.setTextSize(12);
@@ -1736,7 +1736,7 @@ content.setTextSize(16);
 LienUtil.ajouterTexte(this,bubble,text);
 }
 ajouterReactions(bubble,d);
-ajouterInfos(bubble,mine,timestamp,safeBoolean(d,"delivered"),safeBoolean(d,"seen"),safeBoolean(d,"edited"));
+ajouterInfos(bubble,mine,timestamp,safeBoolean(d,"delivered"),safeBoolean(d,"seen"),safeBoolean(d,"edited"),d.getMetadata().hasPendingWrites());
 layout.addView(bubble);
 layoutMessages.addView(layout);
 bubble.setOnLongClickListener(v->{afficherActionsMessage(d);return true;});
