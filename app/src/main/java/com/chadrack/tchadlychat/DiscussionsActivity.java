@@ -192,6 +192,7 @@ public void getOutline(View v,Outline o){o.setOval(0,0,v.getWidth(),v.getHeight(
 });
 av.setClipToOutline(true);
 anneau(av,false);
+anneau(av,false);
 row.addView(av,new LinearLayout.LayoutParams(dp(50),dp(50)));
 LinearLayout info=new LinearLayout(this);
 info.setOrientation(LinearLayout.VERTICAL);
@@ -304,8 +305,17 @@ nom.setText(v);
 Bitmap bm=decoder(us.getString("photoBase64"));
 av.setImageBitmap(bm!=null?bm:AvatarUtil.creer(v));
 anneau(av,Statut.enLigne(us));
+anneau(av,Statut.enLigne(us));
 if(!filtre.isEmpty())afficher();
 });
+}
+private void anneau(ImageView av,boolean on){
+av.setPadding(dp(3),dp(3),dp(3),dp(3));
+GradientDrawable g=new GradientDrawable();
+g.setShape(GradientDrawable.OVAL);
+g.setColor(Color.TRANSPARENT);
+g.setStroke(dp(3),on?Color.rgb(40,220,125):Color.rgb(55,70,95));
+av.setBackground(g);
 }
 private void anneau(ImageView av,boolean on){
 av.setPadding(dp(3),dp(3),dp(3),dp(3));
