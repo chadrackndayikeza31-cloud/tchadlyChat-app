@@ -60,9 +60,9 @@ tvNom.setGravity(Gravity.CENTER);
 root.addView(tvNom,lp(-1,-2,0,0,0,20));
 if(d==null)return;
 ajouterLigne("E-mail",lire(d,"email"));
-ajouterLigne("Date de naissance",lire(d,"dateNaissance"));
+ajouterLigne("Date de naissance",Confidentialite.lire(d,"dateNaissance"));
 ajouterLigne("Adresse",lire(d,"adresse"));
-ajouterLigne("Ville",lire(d,"ville"));
+ajouterLigne("Ville",Confidentialite.lire(d,"ville"));
 ajouterLigne("Emploi",lire(d,"emploi"));
 ajouterLigne("Présentation",lire(d,"bio"));
 }

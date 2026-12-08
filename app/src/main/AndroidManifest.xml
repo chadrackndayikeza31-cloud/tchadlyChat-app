@@ -86,6 +86,7 @@
     <activity android:name=".CommentairesActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".DiscussionsActivity" android:exported="false" android:screenOrientation="portrait" />
     <activity android:name=".ProfilActivity" android:exported="false" android:screenOrientation="portrait" />
+    <activity android:name=".ConfidentialiteActivity" />
 </application>
 
 </manifest>
