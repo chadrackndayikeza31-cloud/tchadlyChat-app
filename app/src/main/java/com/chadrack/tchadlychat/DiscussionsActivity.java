@@ -182,6 +182,7 @@ GradientDrawable f=new GradientDrawable();
 f.setCornerRadius(dp(14));
 f.setColor(Color.rgb(22,28,42));
 row.setBackground(f);
+row.setElevation(dp(4));
 final ImageView av=new ImageView(this);
 av.setScaleType(ImageView.ScaleType.CENTER_CROP);
 av.setBackgroundColor(Color.rgb(55,70,95));

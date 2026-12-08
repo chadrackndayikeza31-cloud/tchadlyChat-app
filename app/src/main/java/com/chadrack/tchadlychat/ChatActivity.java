@@ -328,6 +328,7 @@ private void majStatutHeader(){
 if(tvStatutHeader==null||dernierDocReceveur==null)return;
 tvStatutHeader.setText(Statut.texte(dernierDocReceveur));
 tvStatutHeader.setTextColor(Statut.enLigne(dernierDocReceveur)?Color.rgb(40,220,125):Color.rgb(150,165,185));
+if(imageProfil!=null){boolean on=Statut.enLigne(dernierDocReceveur);imageProfil.setPadding(dp(3),dp(3),dp(3),dp(3));GradientDrawable g=new GradientDrawable();g.setShape(GradientDrawable.OVAL);g.setColor(Color.TRANSPARENT);g.setStroke(dp(3),on?Color.rgb(40,220,125):Color.rgb(90,100,115));imageProfil.setBackground(g);}
 }
 private void ecouterStatutReceveur(){
 if(firestore==null||receiverUid==null)return;
