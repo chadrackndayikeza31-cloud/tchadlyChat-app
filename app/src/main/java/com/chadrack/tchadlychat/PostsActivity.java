@@ -115,6 +115,17 @@ List<DocumentSnapshot> l=new ArrayList<>(docs);
 if(populaires)Collections.sort(l,(x,y)->Integer.compare(totalReactions(y),totalReactions(x)));
 for(DocumentSnapshot d:l)liste.addView(carte(d));
 }
+private int limite=20;
+private void chargerPlus(){
+limite+=20;
+if(reg!=null){reg.remove();reg=null;}
+reg=db.collection("posts").orderBy("createdAt",Query.Direction.DESCENDING).limit(limite).addSnapshotListener((snap,e)->{
+if(e!=null||snap==null)return;
+docs.clear();
+docs.addAll(snap.getDocuments());
+afficher();
+});
+}
 private int totalReactions(DocumentSnapshot d){
 Object ro=d.get("reactions");
 return ro instanceof Map?((Map<?,?>)ro).size():0;
@@ -123,7 +134,7 @@ return ro instanceof Map?((Map<?,?>)ro).size():0;
 protected void onStart(){
 super.onStart();
 h.postDelayed(maj,60000L);
-reg=db.collection("posts").orderBy("createdAt",Query.Direction.DESCENDING).limit(50).addSnapshotListener((snap,e)->{
+reg=db.collection("posts").orderBy("createdAt",Query.Direction.DESCENDING).limit(limite).addSnapshotListener((snap,e)->{
 if(e!=null||snap==null)return;
 docs.clear();
 docs.addAll(snap.getDocuments());
