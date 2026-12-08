@@ -145,6 +145,7 @@ etMessage.addTextChangedListener(new TextWatcher(){
 btnEnvoyer.setOnClickListener(v->{if(isRecording){arreterEnregistrement();return;}String t=etMessage.getText().toString().trim();if(t.isEmpty())commencerEnregistrement();else envoyerMessage();});
 btnImage.setOnClickListener(v->choisirMedia());
 styliserBarreSaisie();
+restaurerBrouillon();
 ecouterDemande();
 chargerMessages();
 ecouterSaisie();
@@ -1628,6 +1629,41 @@ marquerRecusCommeVus();
 private void erreurMessages(final Exception e){
 runOnUiThread(()->toast("Erreur messages: "+(e.getMessage()==null?"inconnue":e.getMessage())));
 }
+private String dernierJourAffiche;
+private void sauverBrouillon(){
+if(etMessage==null||receiverUid==null)return;
+getSharedPreferences("tchadly_brouillons",MODE_PRIVATE).edit().putString(receiverUid,etMessage.getText().toString()).apply();
+}
+private void restaurerBrouillon(){
+if(etMessage==null||receiverUid==null)return;
+String b=getSharedPreferences("tchadly_brouillons",MODE_PRIVATE).getString(receiverUid,"");
+if(b!=null&&!b.isEmpty()&&etMessage.getText().length()==0){etMessage.setText(b);etMessage.setSelection(b.length());}
+}
+private void ajouterSeparateurJour(DocumentSnapshot d){
+long ts=safeTimestamp(d,"timestamp");
+if(ts<=0L)return;
+SimpleDateFormat cle=new SimpleDateFormat("yyyyMMdd",Locale.FRANCE);
+String jour=cle.format(new Date(ts));
+if(jour.equals(dernierJourAffiche))return;
+dernierJourAffiche=jour;
+Calendar hier=Calendar.getInstance();
+hier.add(Calendar.DAY_OF_YEAR,-1);
+String libelle;
+if(jour.equals(cle.format(new Date())))libelle="Aujourd'hui";
+else if(jour.equals(cle.format(hier.getTime())))libelle="Hier";
+else libelle=new SimpleDateFormat("dd/MM/yyyy",Locale.FRANCE).format(new Date(ts));
+TextView t=new TextView(this);
+t.setText(libelle);
+t.setTextColor(Color.rgb(150,165,185));
+t.setTextSize(12);
+t.setGravity(Gravity.CENTER);
+t.setBackground(formeBulle(Color.rgb(25,35,52),12));
+t.setPadding(dp(12),dp(4),dp(12),dp(4));
+LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,LinearLayout.LayoutParams.WRAP_CONTENT);
+p.gravity=Gravity.CENTER_HORIZONTAL;
+p.setMargins(0,dp(10),0,dp(4));
+layoutMessages.addView(t,p);
+}
 private void afficherMessagesCombines(){
 if(!activityActive())return;
 final Map<String,DocumentSnapshot> combined=new HashMap<>();
@@ -1638,7 +1674,9 @@ Collections.sort(list,(x,y)->Long.compare(safeTimestamp(x,"timestamp"),safeTimes
 runOnUiThread(()->{
 if(!activityActive()||layoutMessages==null)return;
 layoutMessages.removeAllViews();
+dernierJourAffiche=null;
 for(DocumentSnapshot d:list){
+ajouterSeparateurJour(d);
 try{afficherBulleMessage(d);}
 catch(Exception ex){android.util.Log.e("CHAT_MSG","Bulle: "+ex.getMessage(),ex);}
 }
@@ -1913,6 +1951,7 @@ traiterFile(getApplicationContext());
 protected void onPause(){
 premierPlan=false;
 Presence.arreter(senderUid);
+sauverBrouillon();
 super.onPause();
 }
 @Override
