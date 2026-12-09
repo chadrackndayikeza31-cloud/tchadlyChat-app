@@ -35,8 +35,12 @@ private static class Conv{String partner;long time;String texte;int nonLus;}
 private String moi;
 private String filtre="";
 private boolean modeTransfert=false;
+private boolean modePartage=false;
+private String texteLien;
 private String transfertMsgId;
 private boolean modeTransfert=false;
+private boolean modePartage=false;
+private String texteLien;
 private String transfertMsgId;
 private FirebaseFirestore db;
 private LinearLayout liste;
@@ -53,8 +57,12 @@ if(u==null){finish();return;}
 moi=u.getUid();
 modeTransfert="transfert".equals(getIntent().getStringExtra("mode"));
 transfertMsgId=getIntent().getStringExtra("messageId");
+modePartage="partage".equals(getIntent().getStringExtra("mode"));
+texteLien=getIntent().getStringExtra("texte");
 modeTransfert="transfert".equals(getIntent().getStringExtra("mode"));
 transfertMsgId=getIntent().getStringExtra("messageId");
+modePartage="partage".equals(getIntent().getStringExtra("mode"));
+texteLien=getIntent().getStringExtra("texte");
 db=FirebaseFirestore.getInstance();
 FrameLayout root=new FrameLayout(this);
 root.setBackgroundColor(Color.rgb(12,16,26));
@@ -71,7 +79,7 @@ haut.setGravity(Gravity.CENTER_VERTICAL);
 haut.setBackgroundColor(Color.rgb(20,28,40));
 haut.setPadding(dp(16),0,dp(16),0);
 TextView titre=new TextView(this);
-titre.setText(modeTransfert?"Transférer à…":"Discussion");
+titre.setText(modeTransfert?"Transférer à…":(modePartage?"Partager à…":"Discussion"));
 titre.setTextColor(Color.WHITE);
 titre.setTextSize(20);
 titre.setTypeface(null,Typeface.BOLD);
@@ -240,7 +248,7 @@ LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-2,-2);
 bp.setMargins(dp(8),0,0,0);
 row.addView(badge,bp);
 }
-row.setOnClickListener(v->{if(modeTransfert){transferer(c.partner);return;}if(modeTransfert){transferer(c.partner);return;}
+row.setOnClickListener(v->{if(modeTransfert){transferer(c.partner);return;}if(modePartage){envoyerLien(c.partner);return;}if(modeTransfert){transferer(c.partner);return;}
 Intent i=new Intent(this,ChatActivity.class);
 i.putExtra("receiverUid",c.partner);
 String p=pseudos.get(c.partner);
@@ -374,6 +382,21 @@ db.collection("private_messages").add(m)
 .addOnSuccessListener(r->{Toast.makeText(this,"Message transféré.",Toast.LENGTH_SHORT).show();finish();})
 .addOnFailureListener(e->Toast.makeText(this,"Transfert impossible.",Toast.LENGTH_SHORT).show());
 }).addOnFailureListener(e->Toast.makeText(this,"Transfert impossible.",Toast.LENGTH_SHORT).show());
+}
+private void envoyerLien(final String destinataire){
+if(texteLien==null||db==null)return;
+Map<String,Object> m=new HashMap<>();
+m.put("sender",moi);
+m.put("receiver",destinataire);
+m.put("text",texteLien);
+m.put("type","text");
+m.put("timestamp",Timestamp.now());
+m.put("delivered",false);
+m.put("seen",false);
+m.put("deleted",false);
+db.collection("private_messages").add(m)
+.addOnSuccessListener(r->{Toast.makeText(this,"Publication partagée.",Toast.LENGTH_SHORT).show();finish();})
+.addOnFailureListener(e->Toast.makeText(this,"Partage impossible.",Toast.LENGTH_SHORT).show());
 }
 private String tempsEcoule(long ms){
 if(ms<=0L)return "";

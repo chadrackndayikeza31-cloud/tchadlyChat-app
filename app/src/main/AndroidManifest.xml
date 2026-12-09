@@ -88,7 +88,14 @@
     <activity android:name=".ProfileDetailsActivity" android:exported="false" android:screenOrientation="portrait" />
     <activity android:name=".ProfilUtilisateurActivity" android:exported="false" android:screenOrientation="portrait" />
     <activity android:name=".ParametresActivity" android:exported="false" android:screenOrientation="portrait" />
-    <activity android:name=".PostsActivity" android:exported="false" android:screenOrientation="portrait" />
+    <activity android:name=".PostsActivity" android:exported="true" android:screenOrientation="portrait" android:launchMode="singleTop">
+<intent-filter>
+<action android:name="android.intent.action.VIEW" />
+<category android:name="android.intent.category.DEFAULT" />
+<category android:name="android.intent.category.BROWSABLE" />
+<data android:scheme="tchadlychat" android:host="post" />
+</intent-filter>
+</activity>
     <activity android:name=".PublierActivity" android:exported="false" android:screenOrientation="portrait" />
     <activity android:name=".CommentairesActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".DiscussionsActivity" android:exported="false" android:screenOrientation="portrait" />
