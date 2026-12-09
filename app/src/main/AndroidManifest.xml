@@ -91,12 +91,14 @@
     <activity android:name=".PostsActivity" android:exported="false" android:screenOrientation="portrait">
 </activity>
     <activity android:name=".PublierActivity" android:exported="false" android:screenOrientation="portrait" />
-    <activity android:name=".CommentairesActivity" android:exported="true" android:screenOrientation="portrait">
+    <activity android:name=".CommentairesActivity" android:exported="true" android:screenOrientation="portrait" android:launchMode="singleTop">
 <intent-filter>
 <action android:name="android.intent.action.VIEW" />
 <category android:name="android.intent.category.DEFAULT" />
 <category android:name="android.intent.category.BROWSABLE" />
+<data android:scheme="https" android:host="tchadlychat-server.onrender.com" android:pathPrefix="/post/" />
 <data android:scheme="tchadlychat" android:host="post" />
+<data android:scheme="https" android:host="tchadlychat-server.onrender.com" android:pathPrefix="/post/" />
 </intent-filter>
 </activity>
         <activity android:name=".DiscussionsActivity" android:exported="false" android:screenOrientation="portrait" />
