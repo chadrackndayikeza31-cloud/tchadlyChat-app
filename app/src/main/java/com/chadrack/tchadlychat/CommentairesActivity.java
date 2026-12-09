@@ -30,6 +30,7 @@ private String replyTo=null;
 protected void onCreate(Bundle b){
 super.onCreate(b);
 postId=getIntent().getStringExtra("postId");
+if(postId==null){android.net.Uri data=getIntent().getData();if(data!=null){String dernier=data.getLastPathSegment();if(dernier!=null)postId=android.net.Uri.decode(dernier);}}
 FirebaseUser u=FirebaseAuth.getInstance().getCurrentUser();
 if(postId==null||u==null){finish();return;}
 moi=u.getUid();
