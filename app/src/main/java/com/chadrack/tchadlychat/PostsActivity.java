@@ -295,7 +295,7 @@ LinearLayout.LayoutParams pc=new LinearLayout.LayoutParams(0,dp(44),1f);
 pc.setMargins(0,0,dp(6),0);
 actions.addView(comm,pc);
 Button part=pill("↗ Partager",Color.rgb(40,50,70));
-part.setOnClickListener(x->partager(texte,url));
+part.setOnClickListener(x->SharePost.afficher(this,id,texte));
 actions.addView(part,new LinearLayout.LayoutParams(0,dp(44),1f));
 c.addView(actions);
 return c;
@@ -317,7 +317,7 @@ case 1:choisirReaction(id,mien);break;
 case 2:ouvrirCommentaires(id);break;
 case 3:modifier(id,texte);break;
 case 4:supprimer(id);break;
-case 5:partager(texte,url);break;
+case 5:SharePost.afficher(this,id,texte);break;
 case 6:signaler(id,auteur);break;
 }
 return true;
