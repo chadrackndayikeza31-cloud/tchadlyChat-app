@@ -1783,7 +1783,7 @@ else supprimerPourTous(d);
 }).show();
 }
 private void transfererMessage(DocumentSnapshot d){
-Intent i=new Intent(this,HomeActivity.class);
+Intent i=new Intent(this,DiscussionsActivity.class);
 i.putExtra("mode","transfert");
 i.putExtra("messageId",d.getId());
 startActivity(i);
