@@ -97,7 +97,9 @@
 <category android:name="android.intent.category.DEFAULT" />
 <category android:name="android.intent.category.BROWSABLE" />
 <data android:scheme="https" android:host="tchadlychat-server.onrender.com" android:pathPrefix="/post/" />
+<data android:scheme="https" android:host="tchadlychat-server.onrender.com" android:pathPrefix="/post/" />
 <data android:scheme="tchadlychat" android:host="post" />
+<data android:scheme="https" android:host="tchadlychat-server.onrender.com" android:pathPrefix="/post/" />
 <data android:scheme="https" android:host="tchadlychat-server.onrender.com" android:pathPrefix="/post/" />
 </intent-filter>
 </activity>
