@@ -317,14 +317,6 @@ g.setColor(Color.TRANSPARENT);
 g.setStroke(dp(3),on?Color.rgb(40,220,125):Color.rgb(55,70,95));
 av.setBackground(g);
 }
-private void anneau(ImageView av,boolean on){
-av.setPadding(dp(3),dp(3),dp(3),dp(3));
-GradientDrawable g=new GradientDrawable();
-g.setShape(GradientDrawable.OVAL);
-g.setColor(Color.TRANSPARENT);
-g.setStroke(dp(3),on?Color.rgb(40,220,125):Color.rgb(55,70,95));
-av.setBackground(g);
-}
 private String tempsEcoule(long ms){
 if(ms<=0L)return "";
 long s=(System.currentTimeMillis()-ms)/1000L;
