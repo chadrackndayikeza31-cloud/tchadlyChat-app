@@ -36,6 +36,8 @@ private String moi;
 private String filtre="";
 private boolean modeTransfert=false;
 private String transfertMsgId;
+private boolean modeTransfert=false;
+private String transfertMsgId;
 private FirebaseFirestore db;
 private LinearLayout liste;
 private ListenerRegistration regEnvoyes,regRecus;
@@ -49,6 +51,8 @@ super.onCreate(b);
 FirebaseUser u=FirebaseAuth.getInstance().getCurrentUser();
 if(u==null){finish();return;}
 moi=u.getUid();
+modeTransfert="transfert".equals(getIntent().getStringExtra("mode"));
+transfertMsgId=getIntent().getStringExtra("messageId");
 modeTransfert="transfert".equals(getIntent().getStringExtra("mode"));
 transfertMsgId=getIntent().getStringExtra("messageId");
 db=FirebaseFirestore.getInstance();
@@ -236,7 +240,7 @@ LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-2,-2);
 bp.setMargins(dp(8),0,0,0);
 row.addView(badge,bp);
 }
-row.setOnClickListener(v->{if(modeTransfert){transferer(c.partner);return;}
+row.setOnClickListener(v->{if(modeTransfert){transferer(c.partner);return;}if(modeTransfert){transferer(c.partner);return;}
 Intent i=new Intent(this,ChatActivity.class);
 i.putExtra("receiverUid",c.partner);
 String p=pseudos.get(c.partner);
@@ -320,6 +324,31 @@ g.setShape(GradientDrawable.OVAL);
 g.setColor(Color.TRANSPARENT);
 g.setStroke(dp(3),on?Color.rgb(40,220,125):Color.rgb(55,70,95));
 av.setBackground(g);
+}
+private void transferer(final String destinataire){
+if(transfertMsgId==null||db==null)return;
+db.collection("private_messages").document(transfertMsgId).get().addOnSuccessListener(d->{
+if(!d.exists()){Toast.makeText(this,"Message introuvable.",Toast.LENGTH_SHORT).show();return;}
+Map<String,Object> src=d.getData();
+Map<String,Object> m=new HashMap<>();
+if(src!=null)m.putAll(src);
+m.put("sender",moi);
+m.put("receiver",destinataire);
+m.put("timestamp",Timestamp.now());
+m.put("delivered",false);
+m.put("seen",false);
+m.put("deleted",false);
+m.put("transfere",true);
+m.remove("hiddenFor");
+m.remove("reactions");
+m.remove("replyPreview");
+m.remove("edited");
+m.remove("editedAt");
+m.remove("deletedAt");
+db.collection("private_messages").add(m)
+.addOnSuccessListener(r->{Toast.makeText(this,"Message transféré.",Toast.LENGTH_SHORT).show();finish();})
+.addOnFailureListener(e->Toast.makeText(this,"Transfert impossible.",Toast.LENGTH_SHORT).show());
+}).addOnFailureListener(e->Toast.makeText(this,"Transfert impossible.",Toast.LENGTH_SHORT).show());
 }
 private void transferer(final String destinataire){
 if(transfertMsgId==null||db==null)return;
