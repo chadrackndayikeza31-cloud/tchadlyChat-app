@@ -55,7 +55,7 @@ moi=u.getUid();
 db=FirebaseFirestore.getInstance();
 FrameLayout root=new FrameLayout(this);
 if(!Theme.fondPersonnalise(this))root.setBackgroundColor(Color.rgb(12,16,26));
-ScrollView sv=new ScrollView(this);
+sv=new ScrollView(this);
 liste=new LinearLayout(this);
 liste.setOrientation(LinearLayout.VERTICAL);
 liste.setPadding(dp(12),dp(12),dp(12),dp(70));
@@ -117,11 +117,13 @@ if(populaires)Collections.sort(l,(x,y)->Integer.compare(totalReactions(y),totalR
 for(DocumentSnapshot d:l)liste.addView(carte(d));
 }
 private int limite=20;
+private ScrollView sv;
+private static int CACHE_SCROLL=0;
+private static boolean CACHE_POP=false;
 private static final java.util.List<DocumentSnapshot> CACHE_POSTS=new java.util.ArrayList<>();
 private void chargerPlus(){
 limite+=20;
 if(reg!=null){reg.remove();reg=null;}
-if(docs.isEmpty()&&!CACHE_POSTS.isEmpty()){docs.addAll(CACHE_POSTS);afficher();}
 reg=db.collection("posts").orderBy("createdAt",Query.Direction.DESCENDING).limit(limite).addSnapshotListener((snap,e)->{
 if(e!=null||snap==null)return;
 docs.clear();
@@ -137,7 +139,10 @@ return ro instanceof Map?((Map<?,?>)ro).size():0;
 @Override
 protected void onStart(){
 super.onStart();
+sv.post(()->sv.scrollTo(0,CACHE_SCROLL));
+choisirOnglet(CACHE_POP);
 h.postDelayed(maj,60000L);
+if(docs.isEmpty()&&!CACHE_POSTS.isEmpty()){docs.addAll(CACHE_POSTS);afficher();}
 reg=db.collection("posts").orderBy("createdAt",Query.Direction.DESCENDING).limit(limite).addSnapshotListener((snap,e)->{
 if(e!=null||snap==null)return;
 docs.clear();
@@ -150,6 +155,7 @@ afficher();
 protected void onStop(){
 if(reg!=null){reg.remove();reg=null;}
 h.removeCallbacks(maj);
+CACHE_SCROLL=sv.getScrollY();CACHE_POP=populaires;
 super.onStop();
 }
 private View carte(DocumentSnapshot d){
