@@ -1705,6 +1705,7 @@ if(checkLink==null||checkLink.trim().isEmpty())return;
 LinearLayout layout=creerMessageLayout(mine);
 LinearLayout bubble=creerBubble(mine);
 ajouterCitation(bubble,d);
+if(safeBoolean(d,"transfere")){TextView trf=new TextView(this);trf.setText("↪ Transféré");trf.setTextColor(Color.argb(200,255,255,255));trf.setTextSize(11);trf.setTypeface(null,Typeface.ITALIC);bubble.addView(trf);}
 if("image".equals(type)){
 String encoded=safeString(d,"imageBase64");
 if(encoded!=null&&!encoded.isEmpty()){

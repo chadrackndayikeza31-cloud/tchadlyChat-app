@@ -329,8 +329,33 @@ g.setColor(Color.TRANSPARENT);
 g.setStroke(dp(3),on?Color.rgb(40,220,125):Color.rgb(55,70,95));
 av.setBackground(g);
 }
+private void envoyerLien(final String destinataire){
+if(texteLien==null||db==null)return;
+Map<String,Object> m=new HashMap<>();
+m.put("sender",moi);
+m.put("receiver",destinataire);
+m.put("text",texteLien);
+m.put("type","text");
+m.put("timestamp",Timestamp.now());
+m.put("delivered",false);
+m.put("seen",false);
+m.put("deleted",false);
+db.collection("private_messages").add(m)
+.addOnSuccessListener(r->{Toast.makeText(this,"Publication partagée.",Toast.LENGTH_SHORT).show();finish();})
+.addOnFailureListener(e->Toast.makeText(this,"Partage impossible.",Toast.LENGTH_SHORT).show());
+}
 private void transferer(final String destinataire){
 if(transfertMsgId==null||db==null)return;
+String nomDest=pseudos.get(destinataire);
+if(nomDest==null)nomDest="cette personne";
+new android.app.AlertDialog.Builder(this)
+.setTitle("Transférer le message")
+.setMessage("Envoyer ce message à "+nomDest+" ?")
+.setPositiveButton("Envoyer",(x,w)->executerTransfert(destinataire))
+.setNegativeButton("Annuler",null)
+.show();
+}
+private void executerTransfert(final String destinataire){
 db.collection("private_messages").document(transfertMsgId).get().addOnSuccessListener(d->{
 if(!d.exists()){Toast.makeText(this,"Message introuvable.",Toast.LENGTH_SHORT).show();return;}
 Map<String,Object> src=d.getData();
@@ -353,21 +378,6 @@ db.collection("private_messages").add(m)
 .addOnSuccessListener(r->{Toast.makeText(this,"Message transféré.",Toast.LENGTH_SHORT).show();finish();})
 .addOnFailureListener(e->Toast.makeText(this,"Transfert impossible.",Toast.LENGTH_SHORT).show());
 }).addOnFailureListener(e->Toast.makeText(this,"Transfert impossible.",Toast.LENGTH_SHORT).show());
-}
-private void envoyerLien(final String destinataire){
-if(texteLien==null||db==null)return;
-Map<String,Object> m=new HashMap<>();
-m.put("sender",moi);
-m.put("receiver",destinataire);
-m.put("text",texteLien);
-m.put("type","text");
-m.put("timestamp",Timestamp.now());
-m.put("delivered",false);
-m.put("seen",false);
-m.put("deleted",false);
-db.collection("private_messages").add(m)
-.addOnSuccessListener(r->{Toast.makeText(this,"Publication partagée.",Toast.LENGTH_SHORT).show();finish();})
-.addOnFailureListener(e->Toast.makeText(this,"Partage impossible.",Toast.LENGTH_SHORT).show());
 }
 private String tempsEcoule(long ms){
 if(ms<=0L)return "";
