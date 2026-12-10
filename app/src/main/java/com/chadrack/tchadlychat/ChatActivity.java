@@ -421,7 +421,7 @@ return;
 }
 Map<String,Object> m=new HashMap<>();
 m.put("sender",senderUid);m.put("receiver",receiverUid);m.put("text",texte);ajouterReponse(m);m.put("type","text");m.put("timestamp",Timestamp.now());m.put("delivered",false);m.put("seen",false);m.put("deleted",false);
-firestore.collection("private_messages").add(m).addOnSuccessListener(ref->{if(activityActive())etMessage.setText("");envoyerNotification(ref.getId());masquerSysteme();}).addOnFailureListener(e->toast("Envoi impossible (connexion ou utilisateur bloqué)."));
+firestore.collection("private_messages").add(m).addOnSuccessListener(ref->{if(activityActive())etMessage.setText("");envoyerNotification(ref.getId());masquerSysteme();masquerSysteme();}).addOnFailureListener(e->toast("Envoi impossible (connexion ou utilisateur bloqué)."));
 }
 private void envoyerNotification(String messageId){
 if(messageId==null||messageId.trim().isEmpty())return;
@@ -1716,9 +1716,27 @@ private void masquerSysteme(){
 if(firestore==null||senderUid==null||receiverUid==null)return;
 firestore.collection("private_messages").document("sys_"+idPaire(senderUid,receiverUid)).update("cache",true);
 }
+private void afficherSysteme(String t){
+TextView v=new TextView(this);
+v.setText(t==null?"":t);
+v.setTextColor(Color.rgb(150,165,185));
+v.setTextSize(12);
+v.setGravity(Gravity.CENTER);
+v.setBackground(formeBulle(Color.rgb(25,35,52),12));
+v.setPadding(dp(12),dp(6),dp(12),dp(6));
+LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,LinearLayout.LayoutParams.WRAP_CONTENT);
+p.gravity=Gravity.CENTER_HORIZONTAL;
+p.setMargins(0,dp(10),0,dp(10));
+layoutMessages.addView(v,p);
+}
+private void masquerSysteme(){
+if(firestore==null||senderUid==null||receiverUid==null)return;
+firestore.collection("private_messages").document("sys_"+idPaire(senderUid,receiverUid)).update("cache",true);
+}
 private void afficherBulleMessage(DocumentSnapshot d){
 if(masqueePourMoi(d))return;
 if(!messageVisible(d))return;
+if("system".equals(safeString(d,"type"))){if(!safeBoolean(d,"cache"))afficherSysteme(safeString(d,"text"));return;}
 if("system".equals(safeString(d,"type"))){if(!safeBoolean(d,"cache"))afficherSysteme(safeString(d,"text"));return;}
 String sender=safeString(d,"sender");
 String type=safeString(d,"type");
