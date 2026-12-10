@@ -72,7 +72,7 @@ openIntent=new Intent(this,"post".equals(type)?PostsActivity.class:HomeActivity.
 openIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
 PendingIntent openPendingIntent=PendingIntent.getActivity(this,notificationId,openIntent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
 NotificationCompat.Builder builder=new NotificationCompat.Builder(this,CHANNEL_ID)
-.setSmallIcon(android.R.drawable.ic_dialog_email)
+.setSmallIcon(R.drawable.ic_notif_tchadly)
 .setContentTitle(title)
 .setContentText(body)
 .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
@@ -127,7 +127,7 @@ refuser.putExtra(CallActionReceiver.EXTRA_CALL_ID,callId);
 refuser.putExtra(CallActionReceiver.EXTRA_NOTIF_ID,id);
 PendingIntent pRefuser=PendingIntent.getBroadcast(this,id+2,refuser,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
 NotificationCompat.Builder builder=new NotificationCompat.Builder(this,"tchadlychat_calls")
-.setSmallIcon(android.R.drawable.ic_menu_call)
+.setSmallIcon(R.drawable.ic_notif_tchadly)
 .setContentTitle(libelle)
 .setContentText(nom+" vous appelle...")
 .setPriority(NotificationCompat.PRIORITY_MAX)
