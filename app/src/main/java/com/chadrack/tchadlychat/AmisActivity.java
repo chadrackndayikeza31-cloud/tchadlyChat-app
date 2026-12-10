@@ -127,7 +127,7 @@ List<DocumentSnapshot> l=new ArrayList<>();
 for(DocumentSnapshot u:users){
 String uid=u.getId();
 if(uid.equals(moi))continue;
-if("recue".equals(etatAvec(uid)))continue;
+if("recue".equals(etatAvec(uid))||"amis".equals(etatAvec(uid)))continue;
 if(!filtre.isEmpty()&&!pseudoDe(u).toLowerCase(Locale.ROOT).contains(filtre))continue;
 l.add(u);
 }
@@ -233,7 +233,7 @@ m.put("to",uid);
 m.put("status","pending");
 m.put("createdAt",Timestamp.now());
 db.collection("friend_requests").document(idPaire(moi,uid)).set(m)
-.addOnSuccessListener(v->toast("Demande envoyée."))
+.addOnSuccessListener(v->{toast("Demande envoyée.");NotifAmi.envoyer(uid);})
 .addOnFailureListener(e->toast("Demande impossible."));
 }
 private void annulerDemande(String uid){
@@ -243,13 +243,30 @@ db.collection("friend_requests").document(idPaire(moi,uid)).delete()
 }
 private void accepter(DocumentSnapshot d){
 db.collection("friend_requests").document(d.getId()).update("status","accepted")
-.addOnSuccessListener(v->toast("Ami ajouté."))
+.addOnSuccessListener(v->creerConversationAmi(d))
 .addOnFailureListener(e->toast("Action impossible."));
 }
 private void refuser(DocumentSnapshot d){
 db.collection("friend_requests").document(d.getId()).delete()
 .addOnSuccessListener(v->toast("Demande refusée."))
 .addOnFailureListener(e->toast("Action impossible."));
+}
+private void creerConversationAmi(DocumentSnapshot d){
+String autre=d.getString("from");
+if(autre==null)return;
+Map<String,Object> m=new HashMap<>();
+m.put("sender",moi);
+m.put("receiver",autre);
+m.put("type","system");
+m.put("text","Vous commencez de discuter maintenant");
+m.put("timestamp",Timestamp.now());
+m.put("delivered",false);
+m.put("seen",false);
+m.put("deleted",false);
+m.put("cache",false);
+db.collection("private_messages").document("sys_"+d.getId()).set(m)
+.addOnSuccessListener(v->toast("Ami ajouté."))
+.addOnFailureListener(e->toast("Conversation impossible."));
 }
 private void toast(String m){Toast.makeText(this,m,Toast.LENGTH_SHORT).show();}
 private String idPaire(String a,String b){return a.compareTo(b)<0?a+"_"+b:b+"_"+a;}
