@@ -258,7 +258,7 @@ Map<String,Object> m=new HashMap<>();
 m.put("sender",moi);
 m.put("receiver",autre);
 m.put("type","system");
-m.put("text","Vous commencez de discuter maintenant");
+m.put("text","Vous pouvez commencer à discuter");
 m.put("timestamp",Timestamp.now());
 m.put("delivered",false);
 m.put("seen",false);
