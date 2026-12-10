@@ -65,6 +65,7 @@ public class HomeActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState){
         super.onCreate(savedInstanceState);
+if(!isFinishing()){startActivity(new android.content.Intent(this,AmisActivity.class));finish();return;}
 Theme.appliquerFond(this);
         setContentView(R.layout.activity_home);
         usersContainer=findViewById(R.id.usersContainer);
