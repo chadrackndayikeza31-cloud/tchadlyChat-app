@@ -117,13 +117,16 @@ if(populaires)Collections.sort(l,(x,y)->Integer.compare(totalReactions(y),totalR
 for(DocumentSnapshot d:l)liste.addView(carte(d));
 }
 private int limite=20;
+private static final java.util.List<DocumentSnapshot> CACHE_POSTS=new java.util.ArrayList<>();
 private void chargerPlus(){
 limite+=20;
 if(reg!=null){reg.remove();reg=null;}
+if(docs.isEmpty()&&!CACHE_POSTS.isEmpty()){docs.addAll(CACHE_POSTS);afficher();}
 reg=db.collection("posts").orderBy("createdAt",Query.Direction.DESCENDING).limit(limite).addSnapshotListener((snap,e)->{
 if(e!=null||snap==null)return;
 docs.clear();
 docs.addAll(snap.getDocuments());
+CACHE_POSTS.clear();CACHE_POSTS.addAll(docs);
 afficher();
 });
 }
@@ -139,6 +142,7 @@ reg=db.collection("posts").orderBy("createdAt",Query.Direction.DESCENDING).limit
 if(e!=null||snap==null)return;
 docs.clear();
 docs.addAll(snap.getDocuments());
+CACHE_POSTS.clear();CACHE_POSTS.addAll(docs);
 afficher();
 });
 }
