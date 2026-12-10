@@ -65,6 +65,7 @@ public class HomeActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState){
         super.onCreate(savedInstanceState);
+Theme.appliquerFond(this);
         setContentView(R.layout.activity_home);
         usersContainer=findViewById(R.id.usersContainer);
         etRecherche=findViewById(R.id.etRecherche);

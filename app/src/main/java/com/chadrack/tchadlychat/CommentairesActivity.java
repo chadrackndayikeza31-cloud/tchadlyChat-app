@@ -29,6 +29,7 @@ private String replyTo=null;
 @Override
 protected void onCreate(Bundle b){
 super.onCreate(b);
+Theme.appliquerFond(this);
 postId=getIntent().getStringExtra("postId");
 if(postId==null){android.net.Uri data=getIntent().getData();if(data!=null){String dernier=data.getLastPathSegment();if(dernier!=null)postId=android.net.Uri.decode(dernier);}}
 FirebaseUser u=FirebaseAuth.getInstance().getCurrentUser();

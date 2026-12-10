@@ -22,11 +22,12 @@ private String uid;
 @Override
 protected void onCreate(Bundle b){
 super.onCreate(b);
+Theme.appliquerFond(this);
 FirebaseUser u=FirebaseAuth.getInstance().getCurrentUser();
 if(u==null){finish();return;}
 uid=u.getUid();
 ScrollView sv=new ScrollView(this);
-sv.setBackgroundColor(Color.rgb(12,16,26));
+if(!Theme.fondPersonnalise(this))sv.setBackgroundColor(Color.rgb(12,16,26));
 LinearLayout root=new LinearLayout(this);
 root.setOrientation(LinearLayout.VERTICAL);
 root.setGravity(Gravity.CENTER_HORIZONTAL);

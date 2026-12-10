@@ -34,6 +34,7 @@ private static final int SEUIL_BADGE=3;
 private static class Conv{String partner;long time;String texte;int nonLus;}
 private String moi;
 private String filtre="";
+private final java.util.Set<String> epingles=new java.util.HashSet<>();
 private boolean modeTransfert=false;
 private boolean modePartage=false;
 private String texteLien;
@@ -48,9 +49,11 @@ private final Map<String,String> pseudos=new HashMap<>();
 @Override
 protected void onCreate(Bundle b){
 super.onCreate(b);
+Theme.appliquerFond(this);
 FirebaseUser u=FirebaseAuth.getInstance().getCurrentUser();
 if(u==null){finish();return;}
 moi=u.getUid();
+epingles.addAll(getSharedPreferences("tchadly_epingles",MODE_PRIVATE).getStringSet("uids",new java.util.HashSet<String>()));
 modeTransfert="transfert".equals(getIntent().getStringExtra("mode"));
 transfertMsgId=getIntent().getStringExtra("messageId");
 modePartage="partage".equals(getIntent().getStringExtra("mode"));
@@ -61,7 +64,7 @@ modePartage="partage".equals(getIntent().getStringExtra("mode"));
 texteLien=getIntent().getStringExtra("texte");
 db=FirebaseFirestore.getInstance();
 FrameLayout root=new FrameLayout(this);
-if(!Theme.fondPersonnalise(this))root.setBackgroundColor(Color.rgb(12,16,26));
+if(!Theme.fondPersonnalise(this))if(!Theme.fondPersonnalise(this))root.setBackgroundColor(Color.rgb(12,16,26));
 ScrollView sv=new ScrollView(this);
 liste=new LinearLayout(this);
 liste.setOrientation(LinearLayout.VERTICAL);
@@ -172,7 +175,7 @@ return t==null?"":t;
 private void afficher(){
 liste.removeAllViews();
 List<Conv> l=new ArrayList<>(conv.values());
-Collections.sort(l,(x,y)->Long.compare(y.time,x.time));
+Collections.sort(l,(x,y)->{boolean px=epingles.contains(x.partner),py=epingles.contains(y.partner);if(px!=py)return px?-1:1;return Long.compare(y.time,x.time);});
 for(Conv c:l){
 if(!filtre.isEmpty()){
 String p=pseudos.get(c.partner);
@@ -252,6 +255,7 @@ String p=pseudos.get(c.partner);
 i.putExtra("receiverPseudo",p==null?"Utilisateur":p);
 startActivity(i);
 });
+row.setOnLongClickListener(v->{basculerEpingle(c.partner);return true;});
 wrap.addView(row);
 final LinearLayout boutons=new LinearLayout(this);
 boutons.setOrientation(LinearLayout.HORIZONTAL);
@@ -379,6 +383,12 @@ db.collection("private_messages").add(m)
 .addOnSuccessListener(r->{Toast.makeText(this,"Message transféré.",Toast.LENGTH_SHORT).show();finish();})
 .addOnFailureListener(e->Toast.makeText(this,"Transfert impossible.",Toast.LENGTH_SHORT).show());
 }).addOnFailureListener(e->Toast.makeText(this,"Transfert impossible.",Toast.LENGTH_SHORT).show());
+}
+private void basculerEpingle(String uid){
+if(epingles.contains(uid))epingles.remove(uid);else epingles.add(uid);
+getSharedPreferences("tchadly_epingles",MODE_PRIVATE).edit().putStringSet("uids",new java.util.HashSet<>(epingles)).apply();
+Toast.makeText(this,epingles.contains(uid)?"Conversation épinglée.":"Épingle retirée.",Toast.LENGTH_SHORT).show();
+afficher();
 }
 private String tempsEcoule(long ms){
 if(ms<=0L)return "";

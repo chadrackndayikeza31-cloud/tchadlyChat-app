@@ -35,6 +35,7 @@ private FirebaseFirestore firestore;
 @Override
 protected void onCreate(Bundle savedInstanceState){
 super.onCreate(savedInstanceState);
+Theme.appliquerFond(this);
 FirebaseUser user=FirebaseAuth.getInstance().getCurrentUser();
 if(user==null){finish();return;}
 uid=user.getUid();
@@ -88,6 +89,9 @@ root.addView(bGrand,lp(-1,dp(48),0,0,0,12));
 Button bFond=bouton("Fond de l'application",Color.rgb(70,110,170));
 bFond.setOnClickListener(v->startActivity(new android.content.Intent(this,FondActivity.class)));
 root.addView(bFond,lp(-1,dp(48),0,0,0,12));
+Button bFavoris=bouton("⭐ Messages favoris",Color.rgb(70,110,170));
+bFavoris.setOnClickListener(v->startActivity(new android.content.Intent(this,FavorisActivity.class)));
+root.addView(bFavoris,lp(-1,dp(48),0,0,0,12));
 btnSauvegarder=bouton("Sauvegarder",Color.rgb(46,180,95));
 btnSauvegarder.setOnClickListener(v->sauvegarder());
 root.addView(btnSauvegarder,lp(-1,dp(50),0,0,0,12));

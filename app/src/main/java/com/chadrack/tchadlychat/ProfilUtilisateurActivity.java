@@ -28,6 +28,7 @@ private Button btnBloquer;
 @Override
 protected void onCreate(Bundle savedInstanceState){
 super.onCreate(savedInstanceState);
+Theme.appliquerFond(this);
 uid=getIntent().getStringExtra("uid");
 pseudo=getIntent().getStringExtra("pseudo");
 if(uid==null||uid.isEmpty()){finish();return;}

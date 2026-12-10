@@ -48,12 +48,13 @@ private final List<DocumentSnapshot> docs=new ArrayList<>();
 @Override
 protected void onCreate(Bundle b){
 super.onCreate(b);
+Theme.appliquerFond(this);
 FirebaseUser u=FirebaseAuth.getInstance().getCurrentUser();
 if(u==null){finish();return;}
 moi=u.getUid();
 db=FirebaseFirestore.getInstance();
 FrameLayout root=new FrameLayout(this);
-root.setBackgroundColor(Color.rgb(12,16,26));
+if(!Theme.fondPersonnalise(this))root.setBackgroundColor(Color.rgb(12,16,26));
 ScrollView sv=new ScrollView(this);
 liste=new LinearLayout(this);
 liste.setOrientation(LinearLayout.VERTICAL);

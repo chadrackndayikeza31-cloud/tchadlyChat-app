@@ -110,6 +110,7 @@ return j;
 @Override
 protected void onCreate(Bundle savedInstanceState){
 super.onCreate(savedInstanceState);
+Theme.appliquerFond(this);
 setContentView(R.layout.activity_chat);
 tvNomUtilisateur=findViewById(R.id.tvNomUtilisateur);
 etMessage=findViewById(R.id.etMessage);
@@ -1795,6 +1796,7 @@ if(texte)actions.add("Copier");
 if(mine&&texte)actions.add("Modifier");
 actions.add("Réagir");
 actions.add("Répondre");
+actions.add("⭐ Favori");
 actions.add("Transférer");
 actions.add("Supprimer");
 new AlertDialog.Builder(this).setItems(actions.toArray(new String[0]),(dialog,which)->{
@@ -1803,10 +1805,17 @@ if("Copier".equals(action))copierMessage(d);
 else if("Modifier".equals(action))preparerModification(d);
 else if("Réagir".equals(action))choisirReaction(d);
 else if("Répondre".equals(action))preparerReponse(d);
+else if("⭐ Favori".equals(action))basculerFavori(d);
 else if("Transférer".equals(action))transfererMessage(d);
 else if(mine)choisirSuppression(d);
 else supprimerPourTous(d);
 }).show();
+}
+private void basculerFavori(DocumentSnapshot d){
+String texte=safeString(d,"text");
+if(texte==null||texte.isEmpty())texte="Message";
+boolean ajoute=Favoris.basculer(this,d.getId(),texte);
+toast(ajoute?"Ajouté aux favoris.":"Retiré des favoris.");
 }
 private void transfererMessage(DocumentSnapshot d){
 Intent i=new Intent(this,DiscussionsActivity.class);

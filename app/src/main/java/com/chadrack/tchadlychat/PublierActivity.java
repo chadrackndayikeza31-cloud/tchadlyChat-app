@@ -52,6 +52,7 @@ private String moi;
 @Override
 protected void onCreate(Bundle b){
 super.onCreate(b);
+Theme.appliquerFond(this);
 FirebaseUser u=FirebaseAuth.getInstance().getCurrentUser();
 if(u==null){finish();return;}
 moi=u.getUid();
