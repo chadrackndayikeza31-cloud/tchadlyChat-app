@@ -1592,6 +1592,16 @@ runOnUiThread(()->firestore.collection("private_messages").add(m).addOnSuccessLi
 }catch(Exception|OutOfMemoryError e){toast("Impossible de préparer l'image.");}
 });}catch(Exception e){toast("Service d'envoi indisponible.");}
 }
+private void annulerNotificationsChat(){
+if(receiverUid==null)return;
+try{
+android.app.NotificationManager nm=(android.app.NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
+if(nm==null)return;
+for(android.service.notification.StatusBarNotification sbn:nm.getActiveNotifications()){
+if(("chat_"+receiverUid).equals(sbn.getTag()))nm.cancel(sbn.getTag(),sbn.getId());
+}
+}catch(Exception ignored){}
+}
 private void marquerRecusCommeVus(){
 if(!premierPlan||firestore==null)return;
 List<DocumentSnapshot> liste;
@@ -1979,6 +1989,7 @@ super.onResume();
 ui=new WeakReference<>(this);
 premierPlan=true;
 Presence.demarrer(senderUid);
+annulerNotificationsChat();
 marquerRecusCommeVus();
 rafraichirBulleUpload();
 traiterFile(getApplicationContext());
