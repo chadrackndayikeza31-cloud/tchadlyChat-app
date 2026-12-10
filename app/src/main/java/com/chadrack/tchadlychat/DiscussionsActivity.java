@@ -61,7 +61,7 @@ modePartage="partage".equals(getIntent().getStringExtra("mode"));
 texteLien=getIntent().getStringExtra("texte");
 db=FirebaseFirestore.getInstance();
 FrameLayout root=new FrameLayout(this);
-root.setBackgroundColor(Color.rgb(12,16,26));
+if(!Theme.fondPersonnalise(this))root.setBackgroundColor(Color.rgb(12,16,26));
 ScrollView sv=new ScrollView(this);
 liste=new LinearLayout(this);
 liste.setOrientation(LinearLayout.VERTICAL);
@@ -109,6 +109,7 @@ lpRech.gravity=Gravity.TOP;
 lpRech.setMargins(dp(12),dp(62),dp(12),0);
 root.addView(recherche,lpRech);
 setContentView(root);
+Theme.appliquerFond(this);
 BarreNav.ajouter(this,BarreNav.DISCUSSION);
 }
 @Override
