@@ -28,8 +28,8 @@ barre.setOrientation(LinearLayout.HORIZONTAL);
 barre.setBackgroundColor(Color.rgb(18,22,32));
 barre.setGravity(Gravity.CENTER);
 String[] icones={"👥","🏠","💬","👤"};
-String[] libelles={"Groupes","Accueil","Discussion","Profil"};
-Class<?>[] cibles={HomeActivity.class,PostsActivity.class,DiscussionsActivity.class,ProfilActivity.class};
+String[] libelles={"Amis","Accueil","Discussion","Profil"};
+Class<?>[] cibles={AmisActivity.class,PostsActivity.class,DiscussionsActivity.class,ProfilActivity.class};
 for(int i=0;i<4;i++){
 barre.addView(item(a,icones[i],libelles[i],i==actif,cibles[i],i,d));
 }
