@@ -1749,16 +1749,31 @@ attacherGlissementReponse(bubble,d);
 private void attacherGlissementReponse(final View v,final DocumentSnapshot d){
 final float[] debut=new float[2];
 final boolean[] glisse=new boolean[1];
+final float seuil=dp(70);
+final float max=dp(90);
 v.setOnTouchListener((view,ev)->{
 int action=ev.getActionMasked();
 if(action==MotionEvent.ACTION_DOWN){debut[0]=ev.getRawX();debut[1]=ev.getRawY();glisse[0]=false;return false;}
 if(action==MotionEvent.ACTION_MOVE){
 float dx=ev.getRawX()-debut[0];
 float dy=Math.abs(ev.getRawY()-debut[1]);
-if(!glisse[0]&&dx>dp(70)&&dy<dp(30)){glisse[0]=true;preparerReponse(d);return true;}
-return glisse[0];
+if(!glisse[0]){
+if(dx<=dp(12)||dy>dx)return false;
+glisse[0]=true;
+view.getParent().requestDisallowInterceptTouchEvent(true);
 }
-if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL){boolean r=glisse[0];glisse[0]=false;return r;}
+float t=Math.max(0f,Math.min(dx,max));
+view.setTranslationX(t);
+return true;
+}
+if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL){
+boolean etait=glisse[0];
+boolean declenche=etait&&view.getTranslationX()>=seuil;
+glisse[0]=false;
+view.animate().translationX(0f).setDuration(180).start();
+if(declenche)preparerReponse(d);
+return etait;
+}
 return glisse[0];
 });
 }
