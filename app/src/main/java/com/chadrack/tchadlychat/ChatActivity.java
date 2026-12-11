@@ -45,6 +45,7 @@ private static final List<VideoJob> JOBS=new ArrayList<>();
 private static final AtomicBoolean WORKER_BUSY=new AtomicBoolean(false);
 private static boolean jobsLoaded=false;
 private static WeakReference<ChatActivity> ui;
+private static final java.util.Map<String,Bitmap> PHOTO_CACHE=new java.util.HashMap<>();
 private final ExecutorService notificationExecutor=Executors.newSingleThreadExecutor();
 private final ExecutorService mediaExecutor=Executors.newSingleThreadExecutor();
 private final Map<String,DocumentSnapshot> sentDocuments=new HashMap<>(),receivedDocuments=new HashMap<>();
@@ -281,7 +282,7 @@ imageProfil.setLayoutParams(ip);
 imageProfil.setBackground(formeBulle(Color.LTGRAY,50));
 imageProfil.setClipToOutline(true);
 imageProfil.setOnClickListener(v->{ouvrirProfil();});
-imageProfil.setImageBitmap(creerAvatar(receiverPseudo));
+imageProfil.setImageBitmap(PHOTO_CACHE.containsKey(receiverUid)?PHOTO_CACHE.get(receiverUid):creerAvatar(receiverPseudo));
 tvNomUtilisateur.setTextSize(18);
 tvNomUtilisateur.setTextColor(Color.YELLOW);
 tvNomUtilisateur.setTypeface(null,Typeface.BOLD);
@@ -354,7 +355,7 @@ if(nom==null||nom.trim().isEmpty())nom=safeString(d,"username");
 if(nom==null||nom.trim().isEmpty())nom=receiverPseudo;
 receiverPseudo=nom;
 tvNomUtilisateur.setText(nom);
-if(imageProfil!=null)imageProfil.setImageBitmap(creerAvatar(nom));
+if(imageProfil!=null&&!PHOTO_CACHE.containsKey(receiverUid))imageProfil.setImageBitmap(creerAvatar(nom));
 String base64Photo=safeString(d,"photoBase64");
 photoReceveur=base64Photo;
 if(base64Photo!=null&&!base64Photo.trim().isEmpty()){chargerImageProfilBase64(base64Photo);return;}
@@ -369,7 +370,7 @@ if(photo!=null&&!photo.trim().isEmpty())chargerImageProfil(photo);
 private void chargerImageProfilBase64(String encoded){
 new Thread(()->{
 Bitmap b=decoderBase64(encoded,256);
-if(b!=null)runOnUiThread(()->{if(activityActive()&&imageProfil!=null)imageProfil.setImageBitmap(b);else b.recycle();});
+if(b!=null){PHOTO_CACHE.put(receiverUid,b);}if(b!=null)runOnUiThread(()->{if(activityActive()&&imageProfil!=null)imageProfil.setImageBitmap(b);else b.recycle();});
 }).start();
 }
 private void chargerImageProfil(String link){
@@ -382,7 +383,7 @@ if(c.getResponseCode()<200||c.getResponseCode()>=300)return;
 BitmapFactory.Options o=new BitmapFactory.Options();o.inPreferredConfig=Bitmap.Config.RGB_565;
 Bitmap b;
 try(InputStream in=c.getInputStream()){b=BitmapFactory.decodeStream(in,null,o);}
-if(b!=null)runOnUiThread(()->{if(activityActive()&&imageProfil!=null)imageProfil.setImageBitmap(b);else b.recycle();});
+if(b!=null){PHOTO_CACHE.put(receiverUid,b);}if(b!=null)runOnUiThread(()->{if(activityActive()&&imageProfil!=null)imageProfil.setImageBitmap(b);else b.recycle();});
 }catch(Exception ignored){}finally{if(c!=null)c.disconnect();}
 }).start();
 }

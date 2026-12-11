@@ -31,7 +31,7 @@ import java.util.Locale;
 import java.util.Map;
 public class DiscussionsActivity extends Activity{
 private static final int SEUIL_BADGE=3;
-private static class Conv{String partner;long time;String texte;int nonLus;}
+private static class Conv{String partner;long time;long tTexte;String texte;int nonLus;}
 private String moi;
 private String filtre="";
 private final java.util.Set<String> epingles=new java.util.HashSet<>();
@@ -46,6 +46,7 @@ private List<DocumentSnapshot> envoyes=new ArrayList<>();
 private List<DocumentSnapshot> recus=new ArrayList<>();
 private final Map<String,Conv> conv=new HashMap<>();
 private final Map<String,String> pseudos=new HashMap<>();
+private static final java.util.Map<String,Bitmap> PHOTOS=new java.util.HashMap<>();
 private final java.util.Set<String> amisAcceptes=new java.util.HashSet<>();
 @Override
 protected void onCreate(Bundle b){
@@ -158,8 +159,9 @@ c.texte="";
 c.nonLus=0;
 conv.put(partner,c);
 }
-if(partner.equals(d.getString("sender"))&&!Boolean.TRUE.equals(d.getBoolean("seen")))c.nonLus++;
-if(t>=c.time){
+if(!"system".equals(d.getString("type"))&&partner.equals(d.getString("sender"))&&!Boolean.TRUE.equals(d.getBoolean("seen")))c.nonLus++;
+if(t>=c.time)c.time=t;
+if(!"system".equals(d.getString("type"))&&t>=c.tTexte){c.tTexte=t;
 c.time=t;
 c.texte=apercu(d);
 }
@@ -334,7 +336,7 @@ db.collection("chat_requests").document(id).update("status",statut)
 private void chargerProfil(final String uid,final TextView nom,final ImageView av){
 if(pseudos.containsKey(uid)){
 nom.setText(pseudos.get(uid));
-av.setImageBitmap(AvatarUtil.creer(pseudos.get(uid)));
+av.setImageBitmap(PHOTOS.containsKey(uid)?PHOTOS.get(uid):AvatarUtil.creer(pseudos.get(uid)));
 }
 db.collection("users").document(uid).get().addOnSuccessListener(us->{
 String p=us.getString("pseudo");
@@ -342,7 +344,7 @@ String v=p==null?"Utilisateur":p;
 pseudos.put(uid,v);
 nom.setText(v);
 Bitmap bm=decoder(us.getString("photoBase64"));
-av.setImageBitmap(bm!=null?bm:AvatarUtil.creer(v));
+if(bm!=null)PHOTOS.put(uid,bm);av.setImageBitmap(PHOTOS.containsKey(uid)?PHOTOS.get(uid):AvatarUtil.creer(v));
 anneau(av,Statut.enLigne(us));
 anneau(av,Statut.enLigne(us));
 if(!filtre.isEmpty())afficher();
