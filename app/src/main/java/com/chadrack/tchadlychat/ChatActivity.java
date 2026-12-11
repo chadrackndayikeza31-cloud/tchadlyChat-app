@@ -149,6 +149,7 @@ btnEnvoyer.setOnTouchListener((vv,ev)->{if(ev.getAction()==MotionEvent.ACTION_DO
 styliserBarreSaisie();
 restaurerBrouillon();
 ecouterDemande();
+ecouterAmi();
 chargerMessages();
 ecouterSaisie();
 chargerJobs(getApplicationContext());
@@ -1500,9 +1501,12 @@ barre.addView(sep,barre.indexOfChild(etMessage),new LinearLayout.LayoutParams(dp
 private String idPaire(String a,String b){return a.compareTo(b)<0?a+"_"+b:b+"_"+a;}
 private String statutDemande="none",demandeFrom=null;
 private com.google.firebase.firestore.ListenerRegistration demandeListener;
+private boolean amiAccepte=false;
+private com.google.firebase.firestore.ListenerRegistration amiListener;
 private void ecouterDemande(){
 if(firestore==null||senderUid==null||receiverUid==null)return;
 if(demandeListener!=null)demandeListener.remove();
+if(amiListener!=null)amiListener.remove();
 demandeListener=firestore.collection("chat_requests").document(idPaire(senderUid,receiverUid)).addSnapshotListener((d,e)->{
 if(d==null||!d.exists()){statutDemande="none";demandeFrom=null;}
 else{
@@ -1510,6 +1514,14 @@ String st=d.getString("status");
 statutDemande=st==null?"none":st;
 demandeFrom=d.getString("from");
 }
+afficherMessagesCombines();
+});
+}
+private void ecouterAmi(){
+if(firestore==null||senderUid==null||receiverUid==null)return;
+if(amiListener!=null)amiListener.remove();
+amiListener=firestore.collection("friend_requests").document(idPaire(senderUid,receiverUid)).addSnapshotListener((d,e)->{
+amiAccepte=d!=null&&d.exists()&&"accepted".equals(d.getString("status"));
 afficherMessagesCombines();
 });
 }
@@ -1530,7 +1542,7 @@ private boolean messageVisible(DocumentSnapshot d){
 return true;
 }
 private void afficherCarteDemande(){
-if(demandeFrom==null||demandeFrom.equals(senderUid)||!"pending".equals(statutDemande))return;
+if(amiAccepte||demandeFrom==null||demandeFrom.equals(senderUid)||!"pending".equals(statutDemande))return;
 LinearLayout carte=new LinearLayout(this);
 carte.setOrientation(LinearLayout.VERTICAL);
 carte.setPadding(dp(14),dp(12),dp(14),dp(12));
@@ -1683,7 +1695,7 @@ if(!activityActive())return;
 final Map<String,DocumentSnapshot> combined=new HashMap<>();
 synchronized(sentDocuments){combined.putAll(sentDocuments);}
 synchronized(receivedDocuments){combined.putAll(receivedDocuments);}
-final List<DocumentSnapshot> list=new ArrayList<>(combined.values());
+final List<DocumentSnapshot> list=filtrerSysteme(new ArrayList<>(combined.values()));
 Collections.sort(list,(x,y)->Long.compare(safeTimestamp(x,"timestamp"),safeTimestamp(y,"timestamp")));
 runOnUiThread(()->{
 if(!activityActive()||layoutMessages==null)return;
@@ -1698,6 +1710,14 @@ afficherCarteDemande();
 rafraichirBulleUpload();
 scrollMessages.post(()->scrollMessages.fullScroll(View.FOCUS_DOWN));
 });
+}
+private List<DocumentSnapshot> filtrerSysteme(List<DocumentSnapshot> l){
+boolean reel=false;
+for(DocumentSnapshot d:l)if(!"system".equals(safeString(d,"type"))&&!safeBoolean(d,"deleted"))reel=true;
+if(!reel)return l;
+List<DocumentSnapshot> r=new ArrayList<>();
+for(DocumentSnapshot d:l)if(!"system".equals(safeString(d,"type")))r.add(d);
+return r;
 }
 private void afficherSysteme(String t){
 TextView v=new TextView(this);
@@ -2042,6 +2062,7 @@ try{notificationExecutor.shutdown();}catch(Exception ignored){}
 try{mediaExecutor.shutdown();}catch(Exception ignored){}
 if(saisieListener!=null)saisieListener.remove();
 if(demandeListener!=null)demandeListener.remove();
+if(amiListener!=null)amiListener.remove();
 MAIN.removeCallbacks(rafraichirStatutRunnable);
 if(statutListener!=null)statutListener.remove();
 super.onDestroy();

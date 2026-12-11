@@ -46,6 +46,7 @@ private List<DocumentSnapshot> envoyes=new ArrayList<>();
 private List<DocumentSnapshot> recus=new ArrayList<>();
 private final Map<String,Conv> conv=new HashMap<>();
 private final Map<String,String> pseudos=new HashMap<>();
+private final java.util.Set<String> amisAcceptes=new java.util.HashSet<>();
 @Override
 protected void onCreate(Bundle b){
 super.onCreate(b);
@@ -280,7 +281,15 @@ boutons.addView(ref,pr);
 wrap.addView(boutons);
 chargerProfil(c.partner,nom,av);
 verifierAcces(c.partner,wrap,boutons,apercu);
+verifierAmi(c.partner);
 return wrap;
+}
+private void verifierAmi(final String uid){
+if(amisAcceptes.contains(uid))return;
+String fid=uid.compareTo(moi)<0?uid+"_"+moi:moi+"_"+uid;
+db.collection("friend_requests").document(fid).get().addOnSuccessListener(fr->{
+if(fr.exists()&&"accepted".equals(fr.getString("status"))&&amisAcceptes.add(uid))afficher();
+});
 }
 private void verifierAcces(final String uid,final LinearLayout wrap,final LinearLayout boutons,final TextView apercu){
 String id=uid.compareTo(moi)<0?uid+"_"+moi:moi+"_"+uid;
@@ -292,7 +301,7 @@ return;
 }
 String st=r.getString("status");
 String from=r.getString("from");
-if("accepted".equals(st)||moi.equals(from)){
+if("accepted".equals(st)||moi.equals(from)||amisAcceptes.contains(uid)){
 wrap.setVisibility(View.VISIBLE);
 boutons.setVisibility(View.GONE);}else if("pending".equals(st)){
 wrap.setVisibility(View.VISIBLE);
