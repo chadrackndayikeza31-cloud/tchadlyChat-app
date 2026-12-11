@@ -113,6 +113,7 @@ for(DocumentSnapshot d:s.getDocuments()){
 if(Boolean.TRUE.equals(d.getBoolean("deleted")))continue;
 if("system".equals(d.getString("type")))continue;
 if("system".equals(d.getString("type")))continue;
+if("system".equals(d.getString("type")))continue;
 Object h=d.get("hiddenFor");
 if(h instanceof List&&((List<?>)h).contains(moi))continue;
 n++;
