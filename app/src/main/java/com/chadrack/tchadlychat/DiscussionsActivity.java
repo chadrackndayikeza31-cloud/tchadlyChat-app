@@ -280,6 +280,7 @@ pr.setMargins(dp(8),0,0,0);
 boutons.addView(ref,pr);
 wrap.addView(boutons);
 chargerProfil(c.partner,nom,av);
+appliquerEtat(c.partner,wrap,boutons,apercu);
 verifierAcces(c.partner,wrap,boutons,apercu);
 verifierAmi(c.partner);
 return wrap;
@@ -291,31 +292,43 @@ db.collection("friend_requests").document(fid).get().addOnSuccessListener(fr->{
 if(fr.exists()&&"accepted".equals(fr.getString("status"))&&amisAcceptes.add(uid))afficher();
 });
 }
-private void verifierAcces(final String uid,final LinearLayout wrap,final LinearLayout boutons,final TextView apercu){
-String id=uid.compareTo(moi)<0?uid+"_"+moi:moi+"_"+uid;
-db.collection("chat_requests").document(id).get().addOnSuccessListener(r->{
-if(!r.exists()){
+private static final java.util.Map<String,String> ETAT_ACCES=new java.util.HashMap<>();
+private void appliquerEtat(String uid,LinearLayout wrap,LinearLayout boutons,TextView apercu){
+String e=ETAT_ACCES.get(uid);
+if(amisAcceptes.contains(uid))e="show";
+if(e==null)return;
+if("show".equals(e)){
 wrap.setVisibility(View.VISIBLE);
 boutons.setVisibility(View.GONE);
-return;
-}
-String st=r.getString("status");
-String from=r.getString("from");
-if("accepted".equals(st)||moi.equals(from)||amisAcceptes.contains(uid)){
-wrap.setVisibility(View.VISIBLE);
-boutons.setVisibility(View.GONE);}else if("pending".equals(st)){
+}else if("pending".equals(e)){
 wrap.setVisibility(View.VISIBLE);
 boutons.setVisibility(View.VISIBLE);
 apercu.setText("✉ veut discuter avec vous");
 }else{
 wrap.setVisibility(View.GONE);
 }
+}
+private void verifierAcces(final String uid,final LinearLayout wrap,final LinearLayout boutons,final TextView apercu){
+String id=uid.compareTo(moi)<0?uid+"_"+moi:moi+"_"+uid;
+db.collection("chat_requests").document(id).get().addOnSuccessListener(r->{
+String e;
+if(!r.exists()){
+e="show";
+}else{
+String st=r.getString("status");
+String from=r.getString("from");
+if("accepted".equals(st)||moi.equals(from))e="show";
+else if("pending".equals(st))e="pending";
+else e="hide";
+}
+ETAT_ACCES.put(uid,e);
+appliquerEtat(uid,wrap,boutons,apercu);
 });
 }
 private void changerStatut(String uid,String statut){
 String id=uid.compareTo(moi)<0?uid+"_"+moi:moi+"_"+uid;
 db.collection("chat_requests").document(id).update("status",statut)
-.addOnSuccessListener(v->afficher())
+.addOnSuccessListener(v->{ETAT_ACCES.put(uid,"accepted".equals(statut)?"show":"hide");afficher();})
 .addOnFailureListener(e->Toast.makeText(this,"Action impossible.",Toast.LENGTH_SHORT).show());
 }
 private void chargerProfil(final String uid,final TextView nom,final ImageView av){
