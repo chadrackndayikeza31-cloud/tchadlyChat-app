@@ -410,6 +410,7 @@ db.collection("posts").document(id).update("text",t,"edited",true,"editedAt",Tim
 private void reagir(String id,String e,boolean actif){
 Object val=actif?FieldValue.delete():e;
 db.collection("posts").document(id).update("reactions."+moi,val)
+.addOnSuccessListener(x->{if(!actif)NotifPost.envoyer(id,"reaction");})
 .addOnFailureListener(x->toast("Réaction impossible."));
 }
 private void ouvrirPhoto(final String url){
