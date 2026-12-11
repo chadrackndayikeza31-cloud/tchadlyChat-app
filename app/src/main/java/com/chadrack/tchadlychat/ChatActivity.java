@@ -46,6 +46,7 @@ private static final AtomicBoolean WORKER_BUSY=new AtomicBoolean(false);
 private static boolean jobsLoaded=false;
 private static WeakReference<ChatActivity> ui;
 private static final java.util.Map<String,Bitmap> PHOTO_CACHE=new java.util.HashMap<>();
+private static final java.util.Map<String,Bitmap> PHOTO_CACHE=new java.util.HashMap<>();
 private final ExecutorService notificationExecutor=Executors.newSingleThreadExecutor();
 private final ExecutorService mediaExecutor=Executors.newSingleThreadExecutor();
 private final Map<String,DocumentSnapshot> sentDocuments=new HashMap<>(),receivedDocuments=new HashMap<>();
@@ -370,7 +371,7 @@ if(photo!=null&&!photo.trim().isEmpty())chargerImageProfil(photo);
 private void chargerImageProfilBase64(String encoded){
 new Thread(()->{
 Bitmap b=decoderBase64(encoded,256);
-if(b!=null){PHOTO_CACHE.put(receiverUid,b);}if(b!=null)runOnUiThread(()->{if(activityActive()&&imageProfil!=null)imageProfil.setImageBitmap(b);else b.recycle();});
+if(b!=null){PHOTO_CACHE.put(receiverUid,b);}if(b!=null){PHOTO_CACHE.put(receiverUid,b);}if(b!=null)runOnUiThread(()->{if(activityActive()&&imageProfil!=null)imageProfil.setImageBitmap(b);else b.recycle();});
 }).start();
 }
 private void chargerImageProfil(String link){
@@ -383,7 +384,7 @@ if(c.getResponseCode()<200||c.getResponseCode()>=300)return;
 BitmapFactory.Options o=new BitmapFactory.Options();o.inPreferredConfig=Bitmap.Config.RGB_565;
 Bitmap b;
 try(InputStream in=c.getInputStream()){b=BitmapFactory.decodeStream(in,null,o);}
-if(b!=null){PHOTO_CACHE.put(receiverUid,b);}if(b!=null)runOnUiThread(()->{if(activityActive()&&imageProfil!=null)imageProfil.setImageBitmap(b);else b.recycle();});
+if(b!=null){PHOTO_CACHE.put(receiverUid,b);}if(b!=null){PHOTO_CACHE.put(receiverUid,b);}if(b!=null)runOnUiThread(()->{if(activityActive()&&imageProfil!=null)imageProfil.setImageBitmap(b);else b.recycle();});
 }catch(Exception ignored){}finally{if(c!=null)c.disconnect();}
 }).start();
 }
