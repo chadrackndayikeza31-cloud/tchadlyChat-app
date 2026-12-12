@@ -65,6 +65,9 @@ root.addView(monProfil,lp(-1,dp(50),0,0,0,12));
 Button param=bouton("⚙ Paramètres",Color.rgb(70,110,170));
 param.setOnClickListener(v->startActivity(new Intent(this,ParametresActivity.class)));
 root.addView(param,lp(-1,dp(50),0,0,0,12));
+Button aide=bouton("💡 Aide",Color.rgb(70,110,170));
+aide.setOnClickListener(v->startActivity(new Intent(this,AideActivity.class)));
+root.addView(aide,lp(-1,dp(50),0,12,0,0));
 Button deco=bouton("🚪 Déconnecter",Color.rgb(190,45,55));
 deco.setOnClickListener(v->{
 FirebaseAuth.getInstance().signOut();
