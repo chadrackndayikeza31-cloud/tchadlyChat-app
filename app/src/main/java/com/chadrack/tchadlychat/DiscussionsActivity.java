@@ -47,8 +47,6 @@ private List<DocumentSnapshot> recus=new ArrayList<>();
 private final Map<String,Conv> conv=new HashMap<>();
 private final Map<String,String> pseudos=new HashMap<>();
 private static final java.util.Map<String,Bitmap> PHOTOS=new java.util.HashMap<>();
-private static final java.util.Map<String,Bitmap> PHOTOS=new java.util.HashMap<>();
-private static final java.util.Map<String,Bitmap> PHOTOS=new java.util.HashMap<>();
 private final java.util.Set<String> amisAcceptes=new java.util.HashSet<>();
 @Override
 protected void onCreate(Bundle b){

@@ -46,8 +46,6 @@ private static final AtomicBoolean WORKER_BUSY=new AtomicBoolean(false);
 private static boolean jobsLoaded=false;
 private static WeakReference<ChatActivity> ui;
 private static final java.util.Map<String,Bitmap> PHOTO_CACHE=new java.util.HashMap<>();
-private static final java.util.Map<String,Bitmap> PHOTO_CACHE=new java.util.HashMap<>();
-private static final java.util.Map<String,Bitmap> PHOTO_CACHE=new java.util.HashMap<>();
 private final ExecutorService notificationExecutor=Executors.newSingleThreadExecutor();
 private final ExecutorService mediaExecutor=Executors.newSingleThreadExecutor();
 private final Map<String,DocumentSnapshot> sentDocuments=new HashMap<>(),receivedDocuments=new HashMap<>();
