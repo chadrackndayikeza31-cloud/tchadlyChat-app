@@ -439,6 +439,36 @@ TextView t=texte(txt,15,false,Color.rgb(225,230,240));
 t.setPadding(0,dp(10),0,dp(6));
 c.addView(t);
 }
+String media=p.getString("mediaUrl");
+String b64=p.getString("imageBase64");
+String type=p.getString("type");
+if(media!=null&&!media.trim().isEmpty()&&!"video".equals(type)){
+ImageView img=new ImageView(this);
+img.setScaleType(ImageView.ScaleType.CENTER_CROP);
+img.setBackgroundColor(Color.rgb(55,70,95));
+LinearLayout.LayoutParams li=new LinearLayout.LayoutParams(-1,dp(220));
+li.setMargins(0,dp(8),0,0);
+c.addView(img,li);
+new Thread(()->{
+try{
+java.net.HttpURLConnection hc=(java.net.HttpURLConnection)new java.net.URL(media).openConnection();
+hc.setConnectTimeout(10000);
+hc.setReadTimeout(10000);
+android.graphics.Bitmap bmi=BitmapFactory.decodeStream(hc.getInputStream());
+hc.disconnect();
+if(bmi!=null)runOnUiThread(()->img.setImageBitmap(bmi));
+}catch(Exception ignored){}
+}).start();
+img.setOnClickListener(v->{
+Intent i=new Intent(this,PhotoViewerActivity.class);
+i.putExtra("imageBase64",b64==null?"":b64);
+startActivity(i);
+});
+}else if(media!=null&&!media.trim().isEmpty()&&"video".equals(type)){
+TextView vid=texte("🎥 Vidéo",14,true,VIOLET);
+vid.setPadding(0,dp(8),0,0);
+c.addView(vid);
+}
 Object ro=p.get("reactions");
 int nbR=ro instanceof Map?((Map<?,?>)ro).size():0;
 Object co=p.get("commentCount");
