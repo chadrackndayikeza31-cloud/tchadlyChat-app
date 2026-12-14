@@ -118,7 +118,7 @@ pillEmail.setVisibility(View.VISIBLE);
 }else{
 pillEmail.setVisibility(View.GONE);
 }
-Timestamp creation=docUser==null?null:docUser.getTimestamp("createdAt");
+Timestamp creation=dateSure(docUser,"createdAt");
 tvMembre.setText(creation==null?"—":new SimpleDateFormat("dd/MM/yyyy",Locale.FRANCE).format(creation.toDate()));
 Bitmap bm=decoder(docUser==null?null:docUser.getString("photoBase64"));
 ivPhoto.setImageBitmap(bm!=null?bm:AvatarUtil.creer(nom));
@@ -530,7 +530,7 @@ if(j<7)return j+"j";
 return new SimpleDateFormat("dd/MM/yyyy",Locale.FRANCE).format(ts.toDate());
 }
 private long msPost(DocumentSnapshot p){
-Timestamp t=p.getTimestamp("createdAt");
+Timestamp t=dateSure(p,"createdAt");
 return t==null?0L:t.toDate().getTime();
 }
 private ViewOutlineProvider rondOutline(){
@@ -580,6 +580,19 @@ return BitmapFactory.decodeByteArray(b,0,b.length);
 }catch(Exception e){
 return null;
 }
+}
+private Timestamp dateSure(DocumentSnapshot d,String champ){
+if(d==null)return null;
+try{
+Object o=d.get(champ);
+if(o instanceof Timestamp)return (Timestamp)o;
+if(o instanceof Number)return new Timestamp(new java.util.Date(((Number)o).longValue()));
+if(o instanceof String){
+try{return new Timestamp(new java.util.Date(Long.parseLong((String)o)));}catch(Exception e){}
+try{return new Timestamp(new java.text.SimpleDateFormat("yyyy-MM-dd",Locale.ROOT).parse(((String)o).substring(0,10)));}catch(Exception e){}
+}
+}catch(Exception ignored){}
+return null;
 }
 private void toast(String m){Toast.makeText(this,m,Toast.LENGTH_SHORT).show();}
 private String idPaire(String a,String b){return a.compareTo(b)<0?a+"_"+b:b+"_"+a;}
