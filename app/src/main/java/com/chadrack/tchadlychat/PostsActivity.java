@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 public class PostsActivity extends Activity{
+private String auteurFiltre;
 private String moi;
 private LinearLayout liste;
 private FirebaseFirestore db;
@@ -52,6 +53,7 @@ Theme.appliquerFond(this);
 FirebaseUser u=FirebaseAuth.getInstance().getCurrentUser();
 if(u==null){finish();return;}
 moi=u.getUid();
+auteurFiltre=getIntent().getStringExtra("auteur");
 db=FirebaseFirestore.getInstance();
 FrameLayout root=new FrameLayout(this);
 if(!Theme.fondPersonnalise(this))root.setBackgroundColor(Color.rgb(12,16,26));
@@ -112,7 +114,7 @@ afficher();
 }
 private void afficher(){
 liste.removeAllViews();
-List<DocumentSnapshot> l=new ArrayList<>(docs);
+List<DocumentSnapshot> l=new ArrayList<>(docs);Collections.sort(l,(x,y)->Long.compare(dateMs(y),dateMs(x)));
 if(populaires)Collections.sort(l,(x,y)->Integer.compare(totalReactions(y),totalReactions(x)));
 for(DocumentSnapshot d:l)liste.addView(carte(d));
 }
@@ -124,13 +126,19 @@ private static final java.util.List<DocumentSnapshot> CACHE_POSTS=new java.util.
 private void chargerPlus(){
 limite+=20;
 if(reg!=null){reg.remove();reg=null;}
-reg=db.collection("posts").orderBy("createdAt",Query.Direction.DESCENDING).limit(limite).addSnapshotListener((snap,e)->{
+reg=(auteurFiltre==null?db.collection("posts").orderBy("createdAt",Query.Direction.DESCENDING).limit(limite):db.collection("posts").whereEqualTo("author",auteurFiltre)).addSnapshotListener((snap,e)->{
 if(e!=null||snap==null)return;
 docs.clear();
 docs.addAll(snap.getDocuments());
-CACHE_POSTS.clear();CACHE_POSTS.addAll(docs);
+if(auteurFiltre==null){CACHE_POSTS.clear();CACHE_POSTS.addAll(docs);}
 afficher();
 });
+}
+private long dateMs(DocumentSnapshot d){
+Object o=d.get("createdAt");
+if(o instanceof Timestamp)return ((Timestamp)o).toDate().getTime();
+if(o instanceof Number)return ((Number)o).longValue();
+return 0L;
 }
 private int totalReactions(DocumentSnapshot d){
 Object ro=d.get("reactions");
@@ -142,12 +150,12 @@ super.onStart();
 sv.post(()->sv.scrollTo(0,CACHE_SCROLL));
 choisirOnglet(CACHE_POP);
 h.postDelayed(maj,60000L);
-if(docs.isEmpty()&&!CACHE_POSTS.isEmpty()){docs.addAll(CACHE_POSTS);afficher();}
-reg=db.collection("posts").orderBy("createdAt",Query.Direction.DESCENDING).limit(limite).addSnapshotListener((snap,e)->{
+if(auteurFiltre==null&&docs.isEmpty()&&!CACHE_POSTS.isEmpty()){docs.addAll(CACHE_POSTS);afficher();}
+reg=(auteurFiltre==null?db.collection("posts").orderBy("createdAt",Query.Direction.DESCENDING).limit(limite):db.collection("posts").whereEqualTo("author",auteurFiltre)).addSnapshotListener((snap,e)->{
 if(e!=null||snap==null)return;
 docs.clear();
 docs.addAll(snap.getDocuments());
-CACHE_POSTS.clear();CACHE_POSTS.addAll(docs);
+if(auteurFiltre==null){CACHE_POSTS.clear();CACHE_POSTS.addAll(docs);}
 afficher();
 });
 }

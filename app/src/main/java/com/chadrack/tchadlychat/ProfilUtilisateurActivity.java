@@ -394,7 +394,7 @@ return;
 }
 List<DocumentSnapshot> tri=new ArrayList<>(postsDocs);
 Collections.sort(tri,(x,y)->Long.compare(msPost(y),msPost(x)));
-for(DocumentSnapshot p:tri)tabPanel.addView(cartePost(p));
+tabPanel.addView(boutonVoirPubs());
 }else{
 if(amisIds.isEmpty()){
 tabPanel.addView(texte("Aucun ami pour le moment.",14,false,GRIS));
@@ -406,6 +406,16 @@ if(n++>=60)break;
 tabPanel.addView(ligneAmi(id));
 }
 }
+}
+private Button boutonVoirPubs(){
+Button b=bouton("📰 Voir les publications ("+postsDocs.size()+")",Color.rgb(90,0,230));
+b.setOnClickListener(v->{
+Intent i=new Intent(this,PostsActivity.class);
+i.putExtra("auteur",uid);
+startActivity(i);
+});
+b.setLayoutParams(new LinearLayout.LayoutParams(-1,dp(50)));
+return b;
 }
 private LinearLayout cartePost(DocumentSnapshot p){
 LinearLayout c=new LinearLayout(this);
