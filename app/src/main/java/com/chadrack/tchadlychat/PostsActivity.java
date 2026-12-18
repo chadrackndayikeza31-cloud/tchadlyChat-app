@@ -139,6 +139,7 @@ private static final android.util.LruCache<String,Bitmap> CACHE_IMG=new android.
 };
 private static final java.util.Map<String,String> CACHE_PSEUDO=new java.util.HashMap<>();
 private static final java.util.Map<String,String> CACHE_PHOTO=new java.util.HashMap<>();
+private static final java.util.Map<String,String> CACHE_NOM=new java.util.HashMap<>();
 private long dateMs(DocumentSnapshot d){
 Object o=d.get("createdAt");
 if(o instanceof Timestamp)return ((Timestamp)o).toDate().getTime();
