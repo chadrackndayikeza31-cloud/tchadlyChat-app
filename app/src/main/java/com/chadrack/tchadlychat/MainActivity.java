@@ -57,6 +57,14 @@ public class MainActivity extends Activity {
         etPassword = findViewById(R.id.etPassword);
         btnLogin = findViewById(R.id.btnLogin);
         btnRegister = findViewById(R.id.btnRegister);
+        TextView btnVoir = findViewById(R.id.btnVoirMotDePasse);
+        if (btnVoir != null && etPassword != null) {
+            btnVoir.setOnClickListener(v -> {
+                boolean visible = etPassword.getInputType() != (android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+                etPassword.setInputType(visible ? (android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD) : (android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD));
+                etPassword.setSelection(etPassword.getText().length());
+            });
+        }
 
         demanderPermissionNotifications();
 
