@@ -1,6 +1,7 @@
 
 package com.chadrack.tchadlychat;
 
+import android.widget.TextView;
 import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
