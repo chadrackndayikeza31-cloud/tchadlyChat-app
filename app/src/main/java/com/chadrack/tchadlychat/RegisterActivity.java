@@ -49,7 +49,9 @@ public class RegisterActivity extends Activity {
         firestore = FirebaseFirestore.getInstance();
 
         btnRegister.setOnClickListener(v -> registerUser());
+        EffetBouton.appliquer(btnRegister);
         btnBack.setOnClickListener(v -> finish());
+        EffetBouton.appliquer(btnBack);
         TextView btnVoirPwd = findViewById(R.id.btnVoirMotDePasse);
         TextView btnVoirConf = findViewById(R.id.btnVoirConfirm);
         if (btnVoirPwd != null) {
