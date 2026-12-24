@@ -50,6 +50,14 @@ public class RegisterActivity extends Activity {
 
         btnRegister.setOnClickListener(v -> registerUser());
         btnBack.setOnClickListener(v -> finish());
+        TextView btnVoirPwd = findViewById(R.id.btnVoirMotDePasse);
+        TextView btnVoirConf = findViewById(R.id.btnVoirConfirm);
+        if (btnVoirPwd != null) {
+            btnVoirPwd.setOnClickListener(v -> basculerMotDePasse(etPassword));
+        }
+        if (btnVoirConf != null) {
+            btnVoirConf.setOnClickListener(v -> basculerMotDePasse(etConfirmPassword));
+        }
     }
 
     private void registerUser() {
@@ -231,5 +239,10 @@ public class RegisterActivity extends Activity {
                 operation + " : " + detail,
                 Toast.LENGTH_LONG
         ).show();
+    }
+    private void basculerMotDePasse(android.widget.EditText champ) {
+        boolean cache = champ.getInputType() == (android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        champ.setInputType(cache ? (android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD) : (android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD));
+        champ.setSelection(champ.getText().length());
     }
 }
