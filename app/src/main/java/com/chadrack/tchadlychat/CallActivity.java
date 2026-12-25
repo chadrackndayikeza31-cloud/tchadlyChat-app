@@ -1,4 +1,8 @@
 package com.chadrack.tchadlychat;import android.Manifest;import android.app.Activity;
+import android.view.View;
+import android.widget.ImageView;
+import android.graphics.BitmapFactory;
+import android.graphics.Bitmap;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -62,6 +66,7 @@ runOnUiThread(()->statusText.setText("En attente de l'autre personne..."));
 public void onUserJoined(int uid,int elapsed){
 runOnUiThread(()->{
 statusText.setText("En communication");
+demarrerChrono();
 if(isVideo&&engine!=null){
 SurfaceView rv=new SurfaceView(CallActivity.this);
 remoteContainer.removeAllViews();
@@ -85,6 +90,7 @@ type=i.getStringExtra("type");
 peerName=i.getStringExtra("peerName");
 role=i.getStringExtra("role");
 peerUid=i.getStringExtra("peerUid");
+peerPhoto=i.getStringExtra("peerPhoto");
 if(callId==null||channel==null){finish();return;}
 isVideo="video".equals(type);
 if(peerName==null||peerName.trim().isEmpty())peerName="Utilisateur";
@@ -219,6 +225,7 @@ private void terminer(boolean majFirestore){
 if(finishing)return;
 finishing=true;
 handler.removeCallbacks(ringTimeout);
+arreterChrono();
 if(listener!=null){listener.remove();listener=null;}
 if(majFirestore&&callId!=null){
 db.collection("calls").document(callId).update("status","ended","endedAt",Timestamp.now());
@@ -237,6 +244,7 @@ terminer(true);
 @Override
 protected void onDestroy(){
 handler.removeCallbacks(ringTimeout);
+arreterChrono();
 if(listener!=null){listener.remove();listener=null;}
 if(engine!=null){
 try{engine.leaveChannel();}catch(Exception ignored){}
@@ -245,65 +253,144 @@ engine=null;
 }
 super.onDestroy();
 }
+private TextView chronoView;
+private String peerPhoto;
+private long debutAppel=0L;
+private final Runnable chronoTick=new Runnable(){
+@Override public void run(){
+if(debutAppel>0&&chronoView!=null){
+long s=(System.currentTimeMillis()-debutAppel)/1000L;
+long h=s/3600L,m=(s%3600L)/60L,sec=s%60L;
+chronoView.setText(h>0?String.format(java.util.Locale.ROOT,"%02d:%02d:%02d",h,m,sec):String.format(java.util.Locale.ROOT,"%02d:%02d",m,sec));
+handler.postDelayed(this,1000L);
+}
+}
+};
+private void demarrerChrono(){
+if(debutAppel>0)return;
+debutAppel=System.currentTimeMillis();
+handler.post(chronoTick);
+}
+private void arreterChrono(){
+debutAppel=0L;
+handler.removeCallbacks(chronoTick);
+}
+private GradientDrawable fond(int c,int rayon){
+GradientDrawable g=new GradientDrawable();
+g.setCornerRadius(dp(rayon));
+g.setColor(c);
+return g;
+}
 private void construireUi(){
 FrameLayout root=new FrameLayout(this);
-root.setBackgroundColor(Color.rgb(18,24,34));
+root.setBackgroundColor(Color.rgb(8,10,24));
 remoteContainer=new FrameLayout(this);
 root.addView(remoteContainer,new FrameLayout.LayoutParams(-1,-1));
-localContainer=new FrameLayout(this);
-FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(dp(110),dp(150));
-lp.gravity=Gravity.TOP|Gravity.END;
-lp.setMargins(0,dp(40),dp(12),0);
-root.addView(localContainer,lp);
+LinearLayout col=new LinearLayout(this);
+col.setOrientation(LinearLayout.VERTICAL);
+col.setGravity(Gravity.CENTER_HORIZONTAL);
+TextView marque=new TextView(this);
+marque.setText("←     TchadlyChat");
+marque.setTextColor(Color.WHITE);
+marque.setTextSize(20);
+marque.setTypeface(null,android.graphics.Typeface.BOLD);
+marque.setBackgroundColor(Color.rgb(90,0,230));
+marque.setPadding(dp(16),dp(14),dp(16),dp(14));
+marque.setOnClickListener(v->terminer(true));
+col.addView(marque,new LinearLayout.LayoutParams(-1,-2));
+FrameLayout cadre=new FrameLayout(this);
+GradientDrawable anneau=new GradientDrawable();
+anneau.setShape(GradientDrawable.OVAL);
+anneau.setColor(Color.rgb(18,24,40));
+anneau.setStroke(dp(3),Color.rgb(124,58,237));
+cadre.setBackground(anneau);
+ImageView photo=new ImageView(this);
+photo.setScaleType(ImageView.ScaleType.CENTER_CROP);
+photo.setOutlineProvider(new android.view.ViewOutlineProvider(){
+@Override public void getOutline(View v,android.graphics.Outline o){o.setOval(0,0,v.getWidth(),v.getHeight());}
+});
+photo.setClipToOutline(true);
+Bitmap bm=null;
+if(peerPhoto!=null&&!peerPhoto.isEmpty()){
+try{byte[] b=android.util.Base64.decode(peerPhoto,android.util.Base64.DEFAULT);bm=BitmapFactory.decodeByteArray(b,0,b.length);}catch(Exception ignored){}
+}
+photo.setImageBitmap(bm!=null?bm:AvatarUtil.creer(peerName));
+cadre.addView(photo,new FrameLayout.LayoutParams(dp(170),dp(170),Gravity.CENTER));
+TextView badge=new TextView(this);
+badge.setText("🔊");
+badge.setTextSize(20);
+badge.setGravity(Gravity.CENTER);
+badge.setBackground(fond(Color.rgb(124,58,237),24));
+cadre.addView(badge,new FrameLayout.LayoutParams(dp(48),dp(48),Gravity.BOTTOM|Gravity.END));
+LinearLayout.LayoutParams lpCadre=new LinearLayout.LayoutParams(dp(190),dp(190));
+lpCadre.topMargin=dp(70);
+col.addView(cadre,lpCadre);
 TextView titre=new TextView(this);
-titre.setText((isVideo?"Appel vidéo":"Appel audio")+"\n"+peerName);
+titre.setText(peerName);
 titre.setTextColor(Color.WHITE);
-titre.setTextSize(20);
+titre.setTextSize(30);
+titre.setTypeface(null,android.graphics.Typeface.BOLD);
 titre.setGravity(Gravity.CENTER);
-FrameLayout.LayoutParams tp=new FrameLayout.LayoutParams(-1,-2);
-tp.gravity=Gravity.TOP;
-tp.topMargin=dp(40);
-root.addView(titre,tp);
+LinearLayout.LayoutParams lpTitre=new LinearLayout.LayoutParams(-1,-2);
+lpTitre.topMargin=dp(28);
+col.addView(titre,lpTitre);
 statusText=new TextView(this);
 statusText.setText("Appel en cours...");
-statusText.setTextColor(Color.LTGRAY);
-statusText.setTextSize(15);
+statusText.setTextColor(Color.rgb(200,200,215));
+statusText.setTextSize(17);
 statusText.setGravity(Gravity.CENTER);
-FrameLayout.LayoutParams sp=new FrameLayout.LayoutParams(-1,-2);
-sp.gravity=Gravity.TOP;
-sp.topMargin=dp(120);
-root.addView(statusText,sp);
+LinearLayout.LayoutParams lpStatus=new LinearLayout.LayoutParams(-1,-2);
+lpStatus.topMargin=dp(8);
+col.addView(statusText,lpStatus);
+chronoView=new TextView(this);
+chronoView.setText("00:00");
+chronoView.setTextColor(Color.WHITE);
+chronoView.setTextSize(18);
+chronoView.setTypeface(null,android.graphics.Typeface.BOLD);
+chronoView.setGravity(Gravity.CENTER);
+chronoView.setPadding(dp(20),dp(10),dp(20),dp(10));
+chronoView.setBackground(fond(Color.rgb(30,28,60),24));
+LinearLayout.LayoutParams lpChrono=new LinearLayout.LayoutParams(-2,-2);
+lpChrono.topMargin=dp(16);
+lpChrono.gravity=Gravity.CENTER_HORIZONTAL;
+col.addView(chronoView,lpChrono);
+View ondes=new View(this);
+ondes.setBackground(fond(Color.rgb(110,60,240),3));
+LinearLayout.LayoutParams lpOndes=new LinearLayout.LayoutParams(dp(260),dp(4));
+lpOndes.topMargin=dp(36);
+col.addView(ondes,lpOndes);
 LinearLayout barre=new LinearLayout(this);
 barre.setOrientation(LinearLayout.HORIZONTAL);
 barre.setGravity(Gravity.CENTER);
-barre.setPadding(0,dp(16),0,dp(32));
-btnMute=bouton("🎤",Color.rgb(60,70,85),()->{
+btnMute=bouton("🎤",Color.rgb(40,48,70),()->{
 muted=!muted;
 if(engine!=null)engine.muteLocalAudioStream(muted);
 btnMute.setText(muted?"🔇":"🎤");
 });
 barre.addView(btnMute);
 if(isVideo){
-btnCam=bouton("📷",Color.rgb(60,70,85),()->{
+btnCam=bouton("📷",Color.rgb(40,48,70),()->{
 camOff=!camOff;
 if(engine!=null)engine.muteLocalVideoStream(camOff);
 btnCam.setText(camOff?"🚫":"📷");
 });
 barre.addView(btnCam);
-barre.addView(bouton("🔄",Color.rgb(60,70,85),()->{
+barre.addView(bouton("🔄",Color.rgb(40,48,70),()->{
 if(engine!=null)engine.switchCamera();
 }));
 }
-btnSpeaker=bouton("🔊",Color.rgb(60,70,85),()->{
+btnSpeaker=bouton("🔊",Color.rgb(40,48,70),()->{
 speaker=!speaker;
 if(engine!=null)engine.setEnableSpeakerphone(speaker);
 btnSpeaker.setText(speaker?"🔊":"🔈");
 });
 barre.addView(btnSpeaker);
-barre.addView(bouton("📞",Color.rgb(200,40,40),()->terminer(true)));
-FrameLayout.LayoutParams bp=new FrameLayout.LayoutParams(-1,-2);
-bp.gravity=Gravity.BOTTOM;
-root.addView(barre,bp);
+barre.addView(bouton("📞",Color.rgb(230,40,50),()->terminer(true)));
+LinearLayout.LayoutParams lpBarre=new LinearLayout.LayoutParams(-1,-2);
+lpBarre.topMargin=dp(40);
+col.addView(barre,lpBarre);
+FrameLayout.LayoutParams lpCol=new FrameLayout.LayoutParams(-1,-1);
+root.addView(col,lpCol);
 setContentView(root);
 }
 private TextView bouton(String texte,int couleur,Runnable action){

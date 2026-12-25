@@ -451,6 +451,7 @@ i.putExtra("callId",ref.getId());
 i.putExtra("channel",channel);
 i.putExtra("type",type);
 i.putExtra("peerName",receiverPseudo);
+i.putExtra("peerPhoto",photoReceveur==null?"":photoReceveur);
 i.putExtra("role","caller");
 i.putExtra("peerUid",receiverUid);
 startActivity(i);
