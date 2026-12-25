@@ -54,6 +54,7 @@ FirebaseUser u=FirebaseAuth.getInstance().getCurrentUser();
 if(u==null){finish();return;}
 moi=u.getUid();
 auteurFiltre=getIntent().getStringExtra("auteur");
+chargerAmis();
 db=FirebaseFirestore.getInstance();
 FrameLayout root=new FrameLayout(this);
 if(!Theme.fondPersonnalise(this))root.setBackgroundColor(Color.rgb(12,16,26));
@@ -112,10 +113,23 @@ tabRecentes.setTextColor(pop?Color.rgb(150,165,185):Color.rgb(46,180,95));
 tabPopulaires.setTextColor(pop?Color.rgb(46,180,95):Color.rgb(150,165,185));
 afficher();
 }
+private final java.util.Set<String> amisUids=new java.util.HashSet<>();
+private void chargerAmis(){
+if(moi==null||db==null)return;
+db.collection("friend_requests").whereEqualTo("from",moi).whereEqualTo("status","accepted").get().addOnSuccessListener(s->{
+for(DocumentSnapshot d:s.getDocuments()){String t=d.getString("to");if(t!=null)amisUids.add(t);}
+afficher();
+});
+db.collection("friend_requests").whereEqualTo("to",moi).whereEqualTo("status","accepted").get().addOnSuccessListener(s->{
+for(DocumentSnapshot d:s.getDocuments()){String f=d.getString("from");if(f!=null)amisUids.add(f);}
+afficher();
+});
+}
 private void afficher(){
 liste.removeAllViews();
-List<DocumentSnapshot> l=new ArrayList<>(docs);Collections.sort(l,(x,y)->Long.compare(dateMs(y),dateMs(x)));
+List<DocumentSnapshot> l=new ArrayList<>();for(DocumentSnapshot dd:docs)if(!masqueesIds().contains(dd.getId()))l.add(dd);Collections.sort(l,(x,y)->Long.compare(dateMs(y),dateMs(x)));
 if(populaires)Collections.sort(l,(x,y)->Integer.compare(totalReactions(y),totalReactions(x)));
+if(!populaires)Collections.sort(l,(x,y)->Boolean.compare(amisUids.contains(y.getString("author")),amisUids.contains(x.getString("author"))));
 for(DocumentSnapshot d:l)liste.addView(carte(d));
 }
 private int limite=20;
@@ -330,6 +344,16 @@ if(t==null||t.trim().isEmpty()){toast("Rien à copier.");return;}
 android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(android.content.Context.CLIPBOARD_SERVICE);
 if(cm!=null){cm.setPrimaryClip(android.content.ClipData.newPlainText("publication",t));toast("Copié.");}
 }
+private java.util.Set<String> masqueesIds(){
+return new java.util.HashSet<>(getSharedPreferences("tchadly_masquees",MODE_PRIVATE).getStringSet("ids",new java.util.HashSet<String>()));
+}
+private void masquer(String id){
+java.util.Set<String> s=masqueesIds();
+s.add(id);
+getSharedPreferences("tchadly_masquees",MODE_PRIVATE).edit().putStringSet("ids",s).apply();
+toast("Publication masquée.");
+afficher();
+}
 private void menuPublication(View ancre,final String id,final String auteur,final String texte,final String url,final boolean estMoi,final String mien){
 PopupMenu pm=new PopupMenu(this,ancre);
 pm.getMenu().add(0,1,0,"👍 Interaction · J'aime / Réagir");
@@ -342,6 +366,7 @@ pm.getMenu().add(0,6,3,"🚩 Signaler · Signaler ce post");
 }
 pm.getMenu().add(0,5,4,"↗ Partager · Envoyer ce post");
 pm.getMenu().add(0,7,5,"📋 Copier · Copier le texte");
+pm.getMenu().add(0,8,6,"🙈 Masquer · Ne plus voir ce post");
 pm.setOnMenuItemClickListener(it->{
 switch(it.getItemId()){
 case 1:choisirReaction(id,mien);break;
@@ -351,6 +376,7 @@ case 4:supprimer(id);break;
 case 5:SharePost.afficher(this,id,texte);break;
 case 6:signaler(id,auteur);break;
 case 7:copierTexte(texte);break;
+case 8:masquer(id);break;
 }
 return true;
 });
