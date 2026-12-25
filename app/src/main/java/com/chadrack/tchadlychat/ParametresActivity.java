@@ -41,6 +41,9 @@ root.addView(bFond,lp(-1,dp(50),0,0,0,12));
 Button bFavoris=bouton("⭐ Messages favoris",Color.rgb(70,110,170));
 bFavoris.setOnClickListener(v->startActivity(new Intent(this,FavorisActivity.class)));
 root.addView(bFavoris,lp(-1,dp(50),0,0,0,12));
+Button bAcc=bouton(accusesActifs()?"✔✔ Accusés de lecture : activés":"✔✔ Accusés de lecture : désactivés",Color.rgb(70,110,170));
+bAcc.setOnClickListener(v->{boolean a=!accusesActifs();getSharedPreferences("tchadly_prefs",MODE_PRIVATE).edit().putBoolean("accuses",a).apply();recreate();});
+root.addView(bAcc,lp(-1,dp(50),0,0,0,12));
 Button bRetour=bouton("Retourner",Color.rgb(90,90,90));
 bRetour.setOnClickListener(v->finish());
 root.addView(bRetour,lp(-1,dp(50),0,0,0,0));
@@ -62,5 +65,8 @@ return p;
 }
 private int dp(int v){
 return(int)(v*getResources().getDisplayMetrics().density+0.5f);
+}
+private boolean accusesActifs(){
+return getSharedPreferences("tchadly_prefs",MODE_PRIVATE).getBoolean("accuses",true);
 }
 }

@@ -325,6 +325,7 @@ actions.setPadding(0,dp(10),0,0);
 boolean aimé="👍".equals(mien);
 Button jaime=pill("👍 J'aime",aimé?Color.rgb(37,99,235):Color.rgb(40,50,70));
 jaime.setOnClickListener(x->reagir(id,"👍",aimé));
+jaime.setOnLongClickListener(x->{choisirReaction(id,mien);return true;});
 LinearLayout.LayoutParams pa=new LinearLayout.LayoutParams(0,dp(44),1f);
 pa.setMargins(0,0,dp(6),0);
 actions.addView(jaime,pa);
@@ -337,6 +338,7 @@ Button part=pill("↗ Partager",Color.rgb(40,50,70));
 part.setOnClickListener(x->SharePost.afficher(this,id,texte));
 actions.addView(part,new LinearLayout.LayoutParams(0,dp(44),1f));
 c.addView(actions);
+c.addView(compteurVues(d));
 return c;
 }
 private void copierTexte(String t){
@@ -383,13 +385,14 @@ return true;
 pm.show();
 }
 private void choisirReaction(final String id,final String mien){
-final String[] em={"👍","❤️","😂"};
+final String[] em={"👍","❤️","😂","😮","😢"};
 new android.app.AlertDialog.Builder(this)
 .setTitle("Réagir")
 .setItems(em,(x,w)->reagir(id,em[w],em[w].equals(mien)))
 .show();
 }
 private void ouvrirCommentaires(String id){
+marquerVue(id);
 Intent i=new Intent(this,CommentairesActivity.class);
 i.putExtra("postId",id);
 startActivity(i);
@@ -546,5 +549,19 @@ return b;
 }
 private int dp(int v){
 return(int)(v*getResources().getDisplayMetrics().density+0.5f);
+}
+private void marquerVue(String id){
+if(db==null||moi==null||id==null)return;
+db.collection("posts").document(id).update("vues",FieldValue.arrayUnion(moi));
+}
+private TextView compteurVues(DocumentSnapshot d){
+Object v=d.get("vues");
+int n=v instanceof java.util.List?((java.util.List<?>)v).size():0;
+TextView t=new TextView(this);
+t.setText("👁 "+n+" vue"+(n>1?"s":""));
+t.setTextColor(Color.rgb(150,165,190));
+t.setTextSize(12);
+t.setPadding(dp(14),dp(2),0,0);
+return t;
 }
 }

@@ -226,6 +226,7 @@ nom.setTypeface(null,Typeface.BOLD);
 info.addView(nom);
 final TextView apercu=new TextView(this);
 apercu.setText(c.texte);
+brouillonApercu(c.partner,apercu);
 apercu.setTextColor(Color.rgb(150,165,185));
 apercu.setTextSize(13*Theme.facteur(this));
 apercu.setMaxLines(1);
@@ -438,5 +439,12 @@ return null;
 }
 private int dp(int v){
 return(int)(v*getResources().getDisplayMetrics().density+0.5f);
+}
+private void brouillonApercu(String uid,TextView v){
+String b=getSharedPreferences("tchadly_brouillons",MODE_PRIVATE).getString(uid,"");
+if(b!=null&&!b.trim().isEmpty()){
+v.setText("Brouillon : "+b.trim());
+v.setTextColor(Color.rgb(230,60,60));
+}
 }
 }

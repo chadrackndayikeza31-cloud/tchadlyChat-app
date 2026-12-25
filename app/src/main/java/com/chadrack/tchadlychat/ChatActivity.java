@@ -1621,6 +1621,7 @@ if(("chat_"+receiverUid).equals(sbn.getTag()))nm.cancel(sbn.getTag(),sbn.getId()
 }
 private void marquerRecusCommeVus(){
 if(!premierPlan||firestore==null)return;
+if(!getSharedPreferences("tchadly_prefs",MODE_PRIVATE).getBoolean("accuses",true))return;
 List<DocumentSnapshot> liste;
 synchronized(receivedDocuments){liste=new ArrayList<>(receivedDocuments.values());}
 for(DocumentSnapshot d:liste){
