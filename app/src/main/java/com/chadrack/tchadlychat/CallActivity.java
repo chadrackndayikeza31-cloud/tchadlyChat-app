@@ -66,6 +66,7 @@ runOnUiThread(()->statusText.setText("En attente de l'autre personne..."));
 public void onUserJoined(int uid,int elapsed){
 runOnUiThread(()->{
 statusText.setText("En communication");
+if(centreVideo!=null)centreVideo.setVisibility(View.GONE);
 demarrerChrono();
 if(isVideo&&engine!=null){
 SurfaceView rv=new SurfaceView(CallActivity.this);
@@ -261,7 +262,7 @@ private final Runnable chronoTick=new Runnable(){
 if(debutAppel>0&&chronoView!=null){
 long s=(System.currentTimeMillis()-debutAppel)/1000L;
 long h=s/3600L,m=(s%3600L)/60L,sec=s%60L;
-chronoView.setText(h>0?String.format(java.util.Locale.ROOT,"%02d:%02d:%02d",h,m,sec):String.format(java.util.Locale.ROOT,"%02d:%02d",m,sec));
+chronoView.setText(isVideo||h>0?String.format(java.util.Locale.ROOT,"%02d:%02d:%02d",h,m,sec):String.format(java.util.Locale.ROOT,"%02d:%02d",m,sec));
 handler.postDelayed(this,1000L);
 }
 }
@@ -281,7 +282,163 @@ g.setCornerRadius(dp(rayon));
 g.setColor(c);
 return g;
 }
+private LinearLayout centreVideo;
+private void construireUiVideo(){
+FrameLayout root=new FrameLayout(this);
+root.setBackgroundColor(Color.rgb(17,20,30));
+remoteContainer=new FrameLayout(this);
+root.addView(remoteContainer,new FrameLayout.LayoutParams(-1,-1));
+LinearLayout centre=new LinearLayout(this);
+centre.setOrientation(LinearLayout.VERTICAL);
+centre.setGravity(Gravity.CENTER);
+TextView t1=new TextView(this);
+t1.setText("Appel vidéo\n"+peerName);
+t1.setTextColor(Color.WHITE);
+t1.setTextSize(26);
+t1.setTypeface(null,android.graphics.Typeface.BOLD);
+t1.setGravity(Gravity.CENTER);
+centre.addView(t1,new LinearLayout.LayoutParams(-1,-2));
+statusText=new TextView(this);
+statusText.setText("Appel en cours...");
+statusText.setTextColor(Color.rgb(200,200,215));
+statusText.setTextSize(17);
+statusText.setGravity(Gravity.CENTER);
+LinearLayout.LayoutParams lpS=new LinearLayout.LayoutParams(-1,-2);
+lpS.topMargin=dp(28);
+centre.addView(statusText,lpS);
+centreVideo=centre;
+root.addView(centre,new FrameLayout.LayoutParams(-1,-2,Gravity.CENTER));
+LinearLayout entete=new LinearLayout(this);
+entete.setOrientation(LinearLayout.HORIZONTAL);
+entete.setGravity(Gravity.CENTER_VERTICAL);
+entete.setPadding(dp(8),dp(14),dp(16),dp(14));
+entete.setBackgroundColor(Color.rgb(90,0,230));
+TextView retour=new TextView(this);
+retour.setText("←");
+retour.setTextColor(Color.WHITE);
+retour.setTextSize(26);
+retour.setPadding(dp(8),0,dp(20),0);
+retour.setOnClickListener(v->terminer(true));
+entete.addView(retour);
+TextView marque=new TextView(this);
+marque.setText("TchadlyChat");
+marque.setTextColor(Color.WHITE);
+marque.setTextSize(21);
+marque.setTypeface(null,android.graphics.Typeface.BOLD);
+entete.addView(marque,new LinearLayout.LayoutParams(-2,-2));
+root.addView(entete,new FrameLayout.LayoutParams(-1,-2,Gravity.TOP));
+LinearLayout pill=new LinearLayout(this);
+pill.setOrientation(LinearLayout.HORIZONTAL);
+pill.setGravity(Gravity.CENTER_VERTICAL);
+pill.setPadding(dp(14),dp(10),dp(18),dp(10));
+pill.setBackground(fond(Color.argb(190,30,30,40),24));
+TextView ic=new TextView(this);
+ic.setText("🎥");
+ic.setTextSize(20);
+ic.setPadding(0,0,dp(10),0);
+pill.addView(ic);
+View point=new View(this);
+point.setBackground(fond(Color.rgb(40,220,110),5));
+pill.addView(point,new LinearLayout.LayoutParams(dp(10),dp(10)));
+LinearLayout colPill=new LinearLayout(this);
+colPill.setOrientation(LinearLayout.VERTICAL);
+colPill.setPadding(dp(10),0,0,0);
+TextView nomPill=new TextView(this);
+nomPill.setText(peerName);
+nomPill.setTextColor(Color.WHITE);
+nomPill.setTextSize(17);
+nomPill.setTypeface(null,android.graphics.Typeface.BOLD);
+colPill.addView(nomPill);
+chronoView=new TextView(this);
+chronoView.setText("00:00:00");
+chronoView.setTextColor(Color.WHITE);
+chronoView.setTextSize(15);
+colPill.addView(chronoView);
+pill.addView(colPill);
+FrameLayout.LayoutParams lpP=new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.START);
+lpP.setMargins(dp(14),dp(84),0,0);
+root.addView(pill,lpP);
+localContainer=new FrameLayout(this);
+GradientDrawable cadreL=new GradientDrawable();
+cadreL.setCornerRadius(dp(16));
+cadreL.setColor(Color.rgb(20,24,36));
+cadreL.setStroke(dp(2),Color.WHITE);
+localContainer.setBackground(cadreL);
+localContainer.setOutlineProvider(new android.view.ViewOutlineProvider(){
+@Override public void getOutline(android.view.View v,android.graphics.Outline o){o.setRoundRect(0,0,v.getWidth(),v.getHeight(),dp(16));}
+});
+localContainer.setClipToOutline(true);
+FrameLayout.LayoutParams lpL=new FrameLayout.LayoutParams(dp(120),dp(160),Gravity.TOP|Gravity.END);
+lpL.setMargins(0,dp(84),dp(16),0);
+root.addView(localContainer,lpL);
+LinearLayout barre=new LinearLayout(this);
+barre.setOrientation(LinearLayout.HORIZONTAL);
+barre.setGravity(Gravity.CENTER);
+barre.setPadding(0,dp(10),0,dp(10));
+final TextView cMute=cercle("🎤",Color.rgb(40,40,60));
+TextView lMute=etiquette("Muet");
+btnMute=cMute;
+cMute.setOnClickListener(v->{
+muted=!muted;
+if(engine!=null)engine.muteLocalAudioStream(muted);
+cMute.setText(muted?"🔇":"🎤");
+});
+barre.addView(bloc(cMute,lMute));
+final TextView cCam=cercle("🎥",Color.rgb(40,40,60));
+final TextView lCam=etiquette("Arrêter vidéo");
+btnCam=cCam;
+cCam.setOnClickListener(v->{
+camOff=!camOff;
+if(engine!=null)engine.muteLocalVideoStream(camOff);
+localContainer.setVisibility(camOff?android.view.View.GONE:android.view.View.VISIBLE);
+cCam.setText(camOff?"🚫":"🎥");
+lCam.setText(camOff?"Démarrer vidéo":"Arrêter vidéo");
+});
+barre.addView(bloc(cCam,lCam));
+TextView cFlip=cercle("🔄",Color.rgb(40,40,60));
+cFlip.setOnClickListener(v->{if(engine!=null)engine.switchCamera();});
+barre.addView(bloc(cFlip,etiquette("Caméra inversée")));
+TextView cFin=cercle("📞",Color.rgb(220,40,50));
+cFin.setOnClickListener(v->terminer(true));
+barre.addView(bloc(cFin,etiquette("Raccrocher")));
+root.addView(barre,new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM));
+setContentView(root);
+}
+private TextView cercle(String icone,int couleur){
+TextView c=new TextView(this);
+c.setText(icone);
+c.setTextSize(24);
+c.setGravity(Gravity.CENTER);
+GradientDrawable rond=new GradientDrawable();
+rond.setShape(GradientDrawable.OVAL);
+rond.setColor(couleur);
+c.setBackground(rond);
+return c;
+}
+private TextView etiquette(String t){
+TextView l=new TextView(this);
+l.setText(t);
+l.setTextColor(Color.WHITE);
+l.setTextSize(13);
+l.setGravity(Gravity.CENTER);
+l.setTypeface(null,android.graphics.Typeface.BOLD);
+return l;
+}
+private LinearLayout bloc(TextView c,TextView l){
+LinearLayout b=new LinearLayout(this);
+b.setOrientation(LinearLayout.VERTICAL);
+b.setGravity(Gravity.CENTER_HORIZONTAL);
+b.addView(c,new LinearLayout.LayoutParams(dp(70),dp(70)));
+LinearLayout.LayoutParams lpL=new LinearLayout.LayoutParams(-1,-2);
+lpL.topMargin=dp(6);
+b.addView(l,lpL);
+LinearLayout.LayoutParams lpB=new LinearLayout.LayoutParams(0,-2,1f);
+lpB.setMargins(dp(4),0,dp(4),0);
+b.setLayoutParams(lpB);
+return b;
+}
 private void construireUi(){
+if(isVideo){construireUiVideo();return;}
 FrameLayout root=new FrameLayout(this);
 root.setBackgroundColor(Color.rgb(8,10,24));
 remoteContainer=new FrameLayout(this);
