@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 public class DiscussionsActivity extends Activity{
-private static final int SEUIL_BADGE=3;
+private static final int SEUIL_BADGE=1;
 private static class Conv{String partner;long time;long tTexte;String texte;int nonLus;}
 private String moi;
 private String filtre="";
@@ -239,9 +239,9 @@ temps.setTextSize(12);
 row.addView(temps);
 if(c.nonLus>=SEUIL_BADGE){
 TextView badge=new TextView(this);
-badge.setText(String.valueOf(c.nonLus));
+badge.setText(c.nonLus>99?"99+":String.valueOf(c.nonLus));
 badge.setTextColor(Color.WHITE);
-badge.setTextSize(12);
+badge.setTextSize(13);
 badge.setTypeface(null,Typeface.BOLD);badge.setGravity(Gravity.CENTER);
 badge.setPadding(dp(8),dp(2),dp(8),dp(2));
 GradientDrawable g=new GradientDrawable();
