@@ -230,7 +230,6 @@ heure.setTextColor(Color.LTGRAY);
 heure.setGravity(Gravity.END);
 bubble.addView(heure);
 layout.addView(bubble);
-layout.setTag(d.getId());
 layoutMessages.addView(layout);
 }
 private static String obtenirIdTokenStatic(){
@@ -1811,7 +1810,6 @@ LienUtil.ajouterTexte(this,bubble,text);
 ajouterReactions(bubble,d);
 ajouterInfos(bubble,mine,timestamp,safeBoolean(d,"delivered"),safeBoolean(d,"seen"),safeBoolean(d,"edited"),d.getMetadata().hasPendingWrites());
 layout.addView(bubble);
-layout.setTag(d.getId());
 layoutMessages.addView(layout);
 bubble.setOnLongClickListener(v->{afficherActionsMessage(d);return true;});
 attacherGlissementReponse(bubble,d);
