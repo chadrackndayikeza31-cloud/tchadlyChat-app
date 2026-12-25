@@ -324,6 +324,7 @@ root.addView(tabPanel,new LinearLayout.LayoutParams(-1,-2));
 sv.addView(root);
 setContentView(sv);
 rafraichirOnglet();
+}
 private void cliquerPhoto(){
 String photo=docUser==null?null:docUser.getString("photoBase64");
 if(photo==null||photo.isEmpty()){
