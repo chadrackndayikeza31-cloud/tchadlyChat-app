@@ -429,6 +429,7 @@ m.put("sender",senderUid);m.put("receiver",receiverUid);m.put("text",texte);ajou
 firestore.collection("private_messages").add(m).addOnSuccessListener(ref->{if(activityActive())etMessage.setText("");envoyerNotification(ref.getId());masquerSysteme();masquerSysteme();}).addOnFailureListener(e->toast("Envoi impossible (connexion ou utilisateur bloqué)."));
 }
 private void envoyerNotification(String messageId){
+notifierMentions(messageId,etMessage==null?"":etMessage.getText().toString());
 if(messageId==null||messageId.trim().isEmpty())return;
 try{new Thread(()->notifierServeur(messageId)).start();}catch(Exception ignored){}
 }
@@ -2206,5 +2207,44 @@ masquerMentions();
 });
 listeMentions.addView(t);
 });
+}
+private void notifierMentions(final String messageId,final String texte){
+if(texte==null||!texte.contains("@")||firestore==null)return;
+java.util.regex.Matcher m=java.util.regex.Pattern.compile("@([A-Za-z0-9_]{3,30})").matcher(texte);
+final java.util.Set<String> pseudos=new java.util.HashSet<>();
+while(m.find())pseudos.add(m.group(1).toLowerCase(java.util.Locale.ROOT));
+if(pseudos.isEmpty())return;
+firestore.collection("users").get().addOnSuccessListener(s->{
+final java.util.List<String> uids=new java.util.ArrayList<>();
+for(DocumentSnapshot d:s.getDocuments()){
+String p=d.getString("pseudo");
+if(p==null)continue;
+if(pseudos.contains(p.toLowerCase(java.util.Locale.ROOT))&&!d.getId().equals(senderUid)&&!d.getId().equals(receiverUid))uids.add(d.getId());
+}
+if(uids.isEmpty())return;
+new Thread(()->appelerNotifMention(messageId,uids)).start();
+});
+}
+private void appelerNotifMention(String messageId,java.util.List<String> uids){
+try{
+com.google.firebase.auth.FirebaseUser u=FirebaseAuth.getInstance().getCurrentUser();
+if(u==null)return;
+String token=com.google.android.gms.tasks.Tasks.await(u.getIdToken(false)).getToken();
+org.json.JSONObject body=new org.json.JSONObject();
+body.put("messageId",messageId);
+body.put("mentions",new org.json.JSONArray(uids));
+java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL("https://tchadlychat-server.onrender.com/notify-mention").openConnection();
+c.setRequestMethod("POST");
+c.setConnectTimeout(15000);
+c.setReadTimeout(30000);
+c.setDoOutput(true);
+c.setRequestProperty("Content-Type","application/json; charset=UTF-8");
+c.setRequestProperty("Authorization","Bearer "+token);
+byte[] b=body.toString().getBytes("UTF-8");
+c.setFixedLengthStreamingMode(b.length);
+try(java.io.OutputStream o=c.getOutputStream()){o.write(b);}
+c.getResponseCode();
+c.disconnect();
+}catch(Exception ignored){}
 }
 }
