@@ -127,6 +127,7 @@ senderUid=user.getUid();
 monPseudo=user.getDisplayName();
 if(monPseudo==null||monPseudo.trim().isEmpty())monPseudo="Utilisateur";
 receiverUid=getIntent().getStringExtra("receiverUid");
+messageFavori=getIntent().getStringExtra("messageFavori");
 receiverPseudo=getIntent().getStringExtra("receiverPseudo");
 if(receiverUid==null||receiverUid.trim().isEmpty()||receiverUid.equals(senderUid)){finish();return;}
 if(receiverPseudo==null||receiverPseudo.trim().isEmpty())receiverPseudo="Utilisateur";
@@ -228,6 +229,7 @@ heure.setTextColor(Color.LTGRAY);
 heure.setGravity(Gravity.END);
 bubble.addView(heure);
 layout.addView(bubble);
+layout.setTag(d.getId());
 layoutMessages.addView(layout);
 }
 private static String obtenirIdTokenStatic(){
@@ -1691,6 +1693,18 @@ p.gravity=Gravity.CENTER_HORIZONTAL;
 p.setMargins(0,dp(10),0,dp(4));
 layoutMessages.addView(t,p);
 }
+private String messageFavori;
+private void defilerVersFavori(){
+if(messageFavori==null||layoutMessages==null)return;
+for(int i=0;i<layoutMessages.getChildCount();i++){
+View v=layoutMessages.getChildAt(i);
+if(v.getTag()!=null&&messageFavori.equals(v.getTag().toString())){
+final int y=v.getTop();
+scrollMessages.post(()->scrollMessages.smoothScrollTo(0,y));
+return;
+}
+}
+}
 private void afficherMessagesCombines(){
 if(!activityActive())return;
 final Map<String,DocumentSnapshot> combined=new HashMap<>();
@@ -1709,7 +1723,7 @@ catch(Exception ex){android.util.Log.e("CHAT_MSG","Bulle: "+ex.getMessage(),ex);
 }
 afficherCarteDemande();
 rafraichirBulleUpload();
-scrollMessages.post(()->scrollMessages.fullScroll(View.FOCUS_DOWN));
+if(messageFavori!=null){defilerVersFavori();messageFavori=null;}else{scrollMessages.post(()->scrollMessages.fullScroll(View.FOCUS_DOWN));}
 });
 }
 private List<DocumentSnapshot> filtrerSysteme(List<DocumentSnapshot> l){
@@ -1793,6 +1807,7 @@ LienUtil.ajouterTexte(this,bubble,text);
 ajouterReactions(bubble,d);
 ajouterInfos(bubble,mine,timestamp,safeBoolean(d,"delivered"),safeBoolean(d,"seen"),safeBoolean(d,"edited"),d.getMetadata().hasPendingWrites());
 layout.addView(bubble);
+layout.setTag(d.getId());
 layoutMessages.addView(layout);
 bubble.setOnLongClickListener(v->{afficherActionsMessage(d);return true;});
 attacherGlissementReponse(bubble,d);
@@ -1854,7 +1869,7 @@ else supprimerPourTous(d);
 private void basculerFavori(DocumentSnapshot d){
 String texte=safeString(d,"text");
 if(texte==null||texte.isEmpty())texte="Message";
-boolean ajoute=Favoris.basculer(this,d.getId(),texte);
+boolean ajoute=Favoris.basculer(this,d.getId(),texte,receiverUid);
 toast(ajoute?"Ajouté aux favoris.":"Retiré des favoris.");
 }
 private void transfererMessage(DocumentSnapshot d){
