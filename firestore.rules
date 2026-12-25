@@ -1,0 +1,156 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function connecte() {
+      return request.auth != null;
+    }
+
+    function niJe(userId) {
+      return connecte() && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow get, list: if connecte();
+      allow create, update: if niJe(userId);
+      allow delete: if false;
+    }
+
+    match /usernames/{username} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if connecte()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email is string
+        && username.matches('^[a-z0-9_]{3,30}$');
+      allow update, delete: if false;
+    }
+
+    match /private_messages/{messageId} {
+      allow get, list: if connecte()
+        && (resource.data.sender == request.auth.uid || resource.data.receiver == request.auth.uid);
+      allow create: if connecte()
+        && request.resource.data.sender == request.auth.uid
+        && request.resource.data.receiver is string
+        && request.resource.data.receiver != request.auth.uid
+        && request.resource.data.type in ['text', 'image', 'audio', 'video', 'document', 'system']
+        && !exists(/databases/$(database)/documents/blocks/$(request.resource.data.receiver + '_' + request.auth.uid))
+        && !exists(/databases/$(database)/documents/blocks/$(request.auth.uid + '_' + request.resource.data.receiver));
+      allow update: if connecte()
+        && (resource.data.sender == request.auth.uid || resource.data.receiver == request.auth.uid);
+      allow delete: if false;
+    }
+
+    match /calls/{callId} {
+      allow get, list: if connecte();
+      allow create: if connecte()
+        && request.resource.data.caller == request.auth.uid
+        && request.resource.data.callee is string
+        && request.resource.data.callee != request.auth.uid
+        && request.resource.data.type in ['audio', 'video']
+        && request.resource.data.status == 'ringing'
+        && !exists(/databases/$(database)/documents/blocks/$(request.resource.data.callee + '_' + request.auth.uid))
+        && !exists(/databases/$(database)/documents/blocks/$(request.auth.uid + '_' + request.resource.data.callee));
+      allow update: if connecte();
+      allow delete: if false;
+    }
+
+    match /blocks/{blockId} {
+      allow get: if connecte()
+        && (blockId.split('_')[0] == request.auth.uid || blockId.split('_')[1] == request.auth.uid);
+      allow create: if connecte()
+        && request.resource.data.blocker == request.auth.uid
+        && request.resource.data.blocked is string
+        && blockId == request.auth.uid + '_' + request.resource.data.blocked;
+      allow update: if false;
+      allow delete: if connecte() && resource.data.blocker == request.auth.uid;
+      allow list: if false;
+    }
+
+    match /reports/{reportId} {
+      allow read, list: if false;
+      allow create: if connecte()
+        && request.resource.data.reporter == request.auth.uid
+        && request.resource.data.reported is string
+        && request.resource.data.reported != request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /typing/{tid} {
+      allow read: if connecte();
+      allow write: if connecte() && tid.split('_')[0] == request.auth.uid;
+    }
+
+    match /posts/{postId} {
+      allow get, list: if connecte();
+      allow create: if connecte()
+        && request.resource.data.author == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 1000
+        && request.resource.data.mediaType in ['none', 'image', 'video'];
+      allow update: if connecte()
+        && (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions', 'commentCount'])
+          ||
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vues'])
+            && request.resource.data.vues.hasAll(resource.data.get('vues', []))
+            && request.resource.data.vues.size() <= resource.data.get('vues', []).size() + 1)
+          ||
+          (resource.data.author == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited', 'editedAt'])
+            && request.resource.data.text.size() <= 1000)
+        );
+      allow delete: if connecte() && resource.data.author == request.auth.uid;
+    }
+
+    match /comments/{commentId} {
+      allow get, list: if connecte();
+      allow create: if connecte()
+        && request.resource.data.author == request.auth.uid
+        && request.resource.data.postId is string
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 1
+        && request.resource.data.text.size() <= 500;
+      allow update: if connecte()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions']);
+      allow delete: if connecte() && resource.data.author == request.auth.uid;
+    }
+
+    match /chat_requests/{rid} {
+      allow get: if connecte()
+        && (resource == null || resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow list: if false;
+      allow create: if connecte()
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string
+        && request.resource.data.status == 'pending';
+      allow update: if connecte()
+        && resource.data.to == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['accepted', 'rejected'];
+      allow delete: if false;
+    }
+
+    match /friend_requests/{rid} {
+      allow get: if connecte()
+        && (resource == null || resource.data.from == request.auth.uid || resource.data.to == request.auth.uid || resource.data.status == 'accepted');
+      allow list: if connecte()
+        && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid || resource.data.status == 'accepted');
+      allow create: if connecte()
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string
+        && request.resource.data.to != request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow update: if connecte()
+        && resource.data.to == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status == 'accepted';
+      allow delete: if connecte()
+        && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
