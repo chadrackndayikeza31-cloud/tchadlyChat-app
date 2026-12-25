@@ -80,10 +80,10 @@ return l;
 private static TextView creerBadge(Activity a,float d){
 TextView badge=new TextView(a);
 badge.setTextColor(Color.WHITE);
-badge.setTextSize(11);
+badge.setTextSize(10);
 badge.setTypeface(null,Typeface.BOLD);
 badge.setGravity(Gravity.CENTER);
-badge.setPadding((int)(6*d),0,(int)(6*d),0);
+badge.setPadding(0,0,0,0);
 GradientDrawable rouge=new GradientDrawable();
 rouge.setCornerRadius(9*d);
 rouge.setColor(Color.rgb(220,38,38));
@@ -92,7 +92,7 @@ badge.setVisibility(View.GONE);
 return badge;
 }
 private static FrameLayout.LayoutParams bpBadge(float d){
-FrameLayout.LayoutParams bp=new FrameLayout.LayoutParams(-2,(int)(18*d),Gravity.TOP|Gravity.END);
+FrameLayout.LayoutParams bp=new FrameLayout.LayoutParams((int)(22*d),(int)(22*d),Gravity.TOP|Gravity.CENTER_HORIZONTAL);bp.topMargin=(int)(0*d);
 bp.setMargins(0,0,(int)(-14*d),0);
 return bp;
 }
