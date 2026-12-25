@@ -324,15 +324,18 @@ root.addView(tabPanel,new LinearLayout.LayoutParams(-1,-2));
 sv.addView(root);
 setContentView(sv);
 rafraichirOnglet();
-}private void cliquerPhoto(){
-if(uid.equals(moi)){
-startActivity(new Intent(this,ModifierProfilActivity.class));
-return;
-}
+private void cliquerPhoto(){
 String photo=docUser==null?null:docUser.getString("photoBase64");
 if(photo==null||photo.isEmpty()){
-toast("Pas de photo.");
+try{
+Bitmap bm=AvatarUtil.creer(nomAuteur());
+java.io.ByteArrayOutputStream bos=new java.io.ByteArrayOutputStream();
+bm.compress(Bitmap.CompressFormat.PNG,100,bos);
+photo=Base64.encodeToString(bos.toByteArray(),Base64.DEFAULT);
+}catch(Exception e){
+toast("Impossible d'afficher la photo.");
 return;
+}
 }
 Intent i=new Intent(this,PhotoViewerActivity.class);
 i.putExtra("imageBase64",photo);
