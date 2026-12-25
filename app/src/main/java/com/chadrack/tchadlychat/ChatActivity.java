@@ -142,7 +142,7 @@ if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIF
 mettreBoutonEnvoyer();
 etMessage.addTextChangedListener(new TextWatcher(){
 @Override public void beforeTextChanged(CharSequence s,int start,int count,int after){}
-@Override public void onTextChanged(CharSequence s,int start,int before,int count){if(!isRecording)mettreBoutonEnvoyer();signalerSaisie();}
+@Override public void onTextChanged(CharSequence s,int start,int before,int count){if(!isRecording)mettreBoutonEnvoyer();signalerSaisie();verifierMention();}
 @Override public void afterTextChanged(Editable s){}
 });
 ajouterReponsesRapides();
@@ -1963,6 +1963,20 @@ duree.setTextColor(Color.WHITE);
 duree.setTextSize(12);
 duree.setPadding(dp(6),0,0,0);
 row.addView(duree);
+TextView vit=new TextView(this);
+vit.setText(vitesseAudio(msgId)+"x");
+vit.setTextColor(Color.WHITE);
+vit.setTextSize(12);
+vit.setGravity(Gravity.CENTER);
+vit.setPadding(dp(8),dp(4),dp(8),dp(4));
+GradientDrawable vg=new GradientDrawable();
+vg.setCornerRadius(dp(10));
+vg.setColor(Color.rgb(70,50,130));
+vit.setBackground(vg);
+vit.setOnClickListener(v->{cycleVitesse(msgId);vit.setText(vitesseAudio(msgId)+"x");});
+LinearLayout.LayoutParams vp=new LinearLayout.LayoutParams(-2,-2);
+vp.setMargins(dp(6),0,0,0);
+row.addView(vit,vp);
 return row;
 }
 private void basculerAudio(String msgId,String encoded,TextView btn){
@@ -2006,7 +2020,7 @@ MediaPlayer mp=new MediaPlayer();
 lecteurAudio=mp;
 lecteurFichier=fichier;
 mp.setDataSource(fichier.getAbsolutePath());
-mp.setOnPreparedListener(MediaPlayer::start);
+mp.setOnPreparedListener(p->{try{p.setPlaybackParams(p.getPlaybackParams().setSpeed(vitesseAudioValeur(idLecture)));}catch(Exception ignored){}p.start();});
 mp.setOnCompletionListener(x->arreterLecture());
 mp.setOnErrorListener((x,w,k)->{arreterLecture();toast("Lecture audio impossible.");return true;});
 mp.prepareAsync();
@@ -2115,5 +2129,82 @@ rangee.addView(b,lp);
 }
 int idx=parentBarre.indexOfChild(barre);
 parentBarre.addView(rangee,Math.max(0,idx),new LinearLayout.LayoutParams(-1,-2));
+}
+private final java.util.Map<String,Float> vitesses=new java.util.HashMap<>();
+private float vitesseAudioValeur(String id){
+Float v=vitesses.get(id);
+return v==null?1f:v;
+}
+private String vitesseAudio(String id){
+float v=vitesseAudioValeur(id);
+return v==1f?"1":(v==1.5f?"1,5":"2");
+}
+private void cycleVitesse(String id){
+float v=vitesseAudioValeur(id);
+float n=v==1f?1.5f:(v==1.5f?2f:1f);
+vitesses.put(id,n);
+if(id.equals(idLecture)&&lecteurAudio!=null){
+try{lecteurAudio.setPlaybackParams(lecteurAudio.getPlaybackParams().setSpeed(n));}catch(Exception ignored){}
+}
+}
+private LinearLayout listeMentions;
+private void verifierMention(){
+if(etMessage==null)return;
+String t=etMessage.getText().toString();
+int at=t.lastIndexOf('@');
+if(at<0||(at>0&&!Character.isWhitespace(t.charAt(at-1)))){masquerMentions();return;}
+String filtre=t.substring(at+1);
+if(filtre.contains(" ")){masquerMentions();return;}
+afficherMentions(filtre.toLowerCase(java.util.Locale.ROOT),at);
+}
+private void masquerMentions(){
+if(listeMentions!=null)listeMentions.setVisibility(View.GONE);
+}
+private void afficherMentions(final String filtre,final int debut){
+if(listeMentions==null){
+listeMentions=new LinearLayout(this);
+listeMentions.setOrientation(LinearLayout.VERTICAL);
+listeMentions.setBackgroundColor(Color.rgb(22,28,42));
+listeMentions.setPadding(dp(8),dp(6),dp(8),dp(6));
+ViewGroup barre=(ViewGroup)etMessage.getParent();
+ViewGroup parent=(ViewGroup)barre.getParent();
+parent.addView(listeMentions,parent.indexOfChild(barre),new LinearLayout.LayoutParams(-1,-2));
+}
+listeMentions.removeAllViews();
+listeMentions.setVisibility(View.VISIBLE);
+firestore.collection("friend_requests").whereEqualTo("from",senderUid).whereEqualTo("status","accepted").get().addOnSuccessListener(s->{
+for(DocumentSnapshot d:s.getDocuments()){
+final String uid=d.getString("to");
+if(uid==null)continue;
+ajouterMention(uid,filtre,debut);
+}
+});
+firestore.collection("friend_requests").whereEqualTo("to",senderUid).whereEqualTo("status","accepted").get().addOnSuccessListener(s->{
+for(DocumentSnapshot d:s.getDocuments()){
+final String uid=d.getString("from");
+if(uid==null)continue;
+ajouterMention(uid,filtre,debut);
+}
+});
+}
+private void ajouterMention(final String uid,final String filtre,final int debut){
+firestore.collection("users").document(uid).get().addOnSuccessListener(u->{
+String pseudo=u.getString("pseudo");
+if(pseudo==null||!pseudo.toLowerCase(java.util.Locale.ROOT).contains(filtre))return;
+TextView t=new TextView(this);
+t.setText("@"+pseudo);
+t.setTextColor(Color.WHITE);
+t.setTextSize(15);
+t.setPadding(dp(10),dp(8),dp(10),dp(8));
+t.setOnClickListener(v->{
+String txt=etMessage.getText().toString();
+String apres=txt.substring(Math.min(txt.length(),debut));
+String nouveau=txt.substring(0,debut)+"@"+pseudo+" ";
+etMessage.setText(nouveau);
+etMessage.setSelection(nouveau.length());
+masquerMentions();
+});
+listeMentions.addView(t);
+});
 }
 }
