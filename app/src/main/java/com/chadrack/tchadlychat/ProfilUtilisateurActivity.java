@@ -398,7 +398,8 @@ return;
 }
 List<DocumentSnapshot> tri=new ArrayList<>(postsDocs);
 Collections.sort(tri,(x,y)->Long.compare(msPost(y),msPost(x)));
-tabPanel.addView(boutonVoirPubs());
+CartePublication cartes=new CartePublication(this,db,moi,()->rafraichirOnglet());
+for(DocumentSnapshot p:tri)tabPanel.addView(cartes.carte(p));
 }else{
 if(amisIds.isEmpty()){
 tabPanel.addView(texte("Aucun ami pour le moment.",14,false,GRIS));
