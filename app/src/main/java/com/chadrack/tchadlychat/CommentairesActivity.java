@@ -23,6 +23,7 @@ private EditText etMsg;
 private FirebaseFirestore db;
 private ListenerRegistration reg;
 private final Map<String,String> pseudos=new HashMap<>();
+private final java.util.Map<String,String> photos=new java.util.HashMap<>();
 private final List<DocumentSnapshot> tous=new ArrayList<>();
 private final Set<String> ouverts=new HashSet<>();
 private String replyTo=null;
@@ -144,6 +145,7 @@ if(uid==null||pseudos.containsKey(uid))return;
 db.collection("users").document(uid).get().addOnSuccessListener(us->{
 String p=us.getString("pseudo");
 pseudos.put(uid,p==null?"Utilisateur":p);
+photos.put(uid,us.getString("photoBase64"));
 afficher();
 });
 }
@@ -200,7 +202,25 @@ nom.setText(auteur!=null&&pseudos.containsKey(auteur)?pseudos.get(auteur):"…")
 nom.setTextColor(Color.rgb(46,180,95));
 nom.setTextSize(14);
 nom.setTypeface(null,Typeface.BOLD);
-c.addView(nom);
+LinearLayout entete=new LinearLayout(this);
+entete.setOrientation(LinearLayout.HORIZONTAL);
+entete.setGravity(Gravity.CENTER_VERTICAL);
+ImageView av=new ImageView(this);
+av.setScaleType(ImageView.ScaleType.CENTER_CROP);
+av.setOutlineProvider(new android.view.ViewOutlineProvider(){
+@Override public void getOutline(View v,android.graphics.Outline o){o.setOval(0,0,v.getWidth(),v.getHeight());}
+});
+av.setClipToOutline(true);
+String ph=auteur==null?null:photos.get(auteur);
+Bitmap bmAv=null;
+if(ph!=null&&!ph.isEmpty()){
+try{byte[] bb=android.util.Base64.decode(ph,android.util.Base64.DEFAULT);bmAv=BitmapFactory.decodeByteArray(bb,0,bb.length);}catch(Exception ignored){}
+}
+av.setImageBitmap(bmAv!=null?bmAv:AvatarUtil.creer(auteur!=null&&pseudos.containsKey(auteur)?pseudos.get(auteur):"?"));
+entete.addView(av,new LinearLayout.LayoutParams(dp(30),dp(30)));
+nom.setPadding(dp(8),0,0,0);
+entete.addView(nom,new LinearLayout.LayoutParams(-2,-2));
+c.addView(entete);
 TextView t=new TextView(this);
 t.setText(texte==null?"":texte);
 t.setTextColor(Color.WHITE);

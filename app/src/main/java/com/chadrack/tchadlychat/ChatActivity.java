@@ -145,6 +145,7 @@ etMessage.addTextChangedListener(new TextWatcher(){
 @Override public void onTextChanged(CharSequence s,int start,int before,int count){if(!isRecording)mettreBoutonEnvoyer();signalerSaisie();}
 @Override public void afterTextChanged(Editable s){}
 });
+ajouterReponsesRapides();
 btnEnvoyer.setOnClickListener(v->{if(isRecording){arreterEnregistrement();return;}String t=etMessage.getText().toString().trim();if(t.isEmpty())commencerEnregistrement();else envoyerMessage();});
 btnImage.setOnClickListener(v->choisirMedia());
 btnEnvoyer.setOnTouchListener((vv,ev)->{if(ev.getAction()==MotionEvent.ACTION_DOWN)vv.animate().scaleX(0.9f).scaleY(0.9f).setDuration(80).start();else if(ev.getAction()==MotionEvent.ACTION_UP||ev.getAction()==MotionEvent.ACTION_CANCEL)vv.animate().scaleX(1f).scaleY(1f).setDuration(120).start();return false;});
@@ -2084,5 +2085,35 @@ if(amiListener!=null)amiListener.remove();
 MAIN.removeCallbacks(rafraichirStatutRunnable);
 if(statutListener!=null)statutListener.remove();
 super.onDestroy();
+}
+private void ajouterReponsesRapides(){
+if(etMessage==null)return;
+ViewGroup barre=(ViewGroup)etMessage.getParent();
+if(barre==null||!(barre.getParent() instanceof ViewGroup))return;
+ViewGroup parentBarre=(ViewGroup)barre.getParent();
+LinearLayout rangee=new LinearLayout(this);
+rangee.setOrientation(LinearLayout.HORIZONTAL);
+rangee.setPadding(dp(8),dp(4),dp(8),dp(4));
+String[] mots={"👍","Ok","Merci"};
+for(final String mot:mots){
+TextView b=new TextView(this);
+b.setText(mot);
+b.setTextColor(Color.WHITE);
+b.setTextSize(14);
+b.setGravity(Gravity.CENTER);
+b.setPadding(dp(14),dp(6),dp(14),dp(6));
+GradientDrawable g=new GradientDrawable();
+g.setCornerRadius(dp(16));
+g.setColor(Color.rgb(40,50,70));
+b.setBackground(g);
+LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2);
+lp.setMargins(0,0,dp(8),0);
+b.setOnClickListener(v->{
+if(etMessage!=null){etMessage.setText(mot);envoyerMessage();}
+});
+rangee.addView(b,lp);
+}
+int idx=parentBarre.indexOfChild(barre);
+parentBarre.addView(rangee,Math.max(0,idx),new LinearLayout.LayoutParams(-1,-2));
 }
 }
