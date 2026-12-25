@@ -1810,6 +1810,7 @@ LienUtil.ajouterTexte(this,bubble,text);
 ajouterReactions(bubble,d);
 ajouterInfos(bubble,mine,timestamp,safeBoolean(d,"delivered"),safeBoolean(d,"seen"),safeBoolean(d,"edited"),d.getMetadata().hasPendingWrites());
 layout.addView(bubble);
+layout.setTag(d.getId());
 layoutMessages.addView(layout);
 bubble.setOnLongClickListener(v->{afficherActionsMessage(d);return true;});
 attacherGlissementReponse(bubble,d);
