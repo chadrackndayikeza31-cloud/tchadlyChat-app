@@ -206,7 +206,7 @@ public class MainActivity extends Activity {
     private void ouvrirHome() {
         Intent intent = new Intent(
                 MainActivity.this,
-                HomeActivity.class
+                PostsActivity.class
         );
 
         intent.addFlags(

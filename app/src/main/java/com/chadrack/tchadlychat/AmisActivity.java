@@ -73,7 +73,7 @@ addIcon.setTextColor(Color.WHITE);
 addIcon.setPadding(dp(8),0,0,0);
 addIcon.setOnClickListener(v->recherche.requestFocus());
 entete.addView(addIcon);
-col.addView(entete);
+
 LinearLayout titreBloc=new LinearLayout(this);
 titreBloc.setOrientation(LinearLayout.VERTICAL);
 titreBloc.setPadding(dp(20),dp(16),dp(20),0);
