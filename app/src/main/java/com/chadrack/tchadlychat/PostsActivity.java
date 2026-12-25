@@ -99,7 +99,7 @@ BarreNav.ajouter(this,BarreNav.ACCUEIL);
 }
 private TextView onglet(String texte,boolean actif){
 TextView t=new TextView(this);
-t.setText(texte);
+Liens.appliquer(this,t,texte);
 t.setGravity(Gravity.CENTER);
 t.setTextSize(15);
 t.setTypeface(null,Typeface.BOLD);
@@ -257,7 +257,7 @@ if(bm!=null)av.setImageBitmap(bm);
 }
 if(texte!=null&&!texte.isEmpty()){
 TextView t=new TextView(this);
-t.setText(texte);
+Liens.appliquer(this,t,texte);
 t.setTextColor(Color.WHITE);
 t.setTextSize(16);
 t.setPadding(0,dp(10),0,dp(6));
@@ -325,6 +325,11 @@ actions.addView(part,new LinearLayout.LayoutParams(0,dp(44),1f));
 c.addView(actions);
 return c;
 }
+private void copierTexte(String t){
+if(t==null||t.trim().isEmpty()){toast("Rien à copier.");return;}
+android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+if(cm!=null){cm.setPrimaryClip(android.content.ClipData.newPlainText("publication",t));toast("Copié.");}
+}
 private void menuPublication(View ancre,final String id,final String auteur,final String texte,final String url,final boolean estMoi,final String mien){
 PopupMenu pm=new PopupMenu(this,ancre);
 pm.getMenu().add(0,1,0,"👍 Interaction · J'aime / Réagir");
@@ -336,6 +341,7 @@ pm.getMenu().add(0,4,3,"🗑 Supprimer · Supprimer ce post");
 pm.getMenu().add(0,6,3,"🚩 Signaler · Signaler ce post");
 }
 pm.getMenu().add(0,5,4,"↗ Partager · Envoyer ce post");
+pm.getMenu().add(0,7,5,"📋 Copier · Copier le texte");
 pm.setOnMenuItemClickListener(it->{
 switch(it.getItemId()){
 case 1:choisirReaction(id,mien);break;
@@ -344,6 +350,7 @@ case 3:modifier(id,texte);break;
 case 4:supprimer(id);break;
 case 5:SharePost.afficher(this,id,texte);break;
 case 6:signaler(id,auteur);break;
+case 7:copierTexte(texte);break;
 }
 return true;
 });
