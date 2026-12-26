@@ -96,4 +96,15 @@ if(s.size()>400){purgerMessages(gid,suite);}else{suite.run();}
 });
 }).addOnFailureListener(e->suite.run());
 }
+public static void renommer(String gid,String moi,String nouveauNom,final Retour r){
+String n=nouveauNom==null?"":nouveauNom.trim();
+if(n.isEmpty()||n.length()>60){r.erreur("Nom vide ou trop long (60 caractères max).");return;}
+db().collection("groups").document(gid).get().addOnSuccessListener(d->{
+if(!d.exists()){r.erreur("Groupe introuvable.");return;}
+if(!moi.equals(d.getString("admin"))){r.erreur("Seul l'admin peut renommer le groupe.");return;}
+db().collection("groups").document(gid).update("nom",n)
+.addOnSuccessListener(v->r.ok())
+.addOnFailureListener(e->r.erreur("Renommage impossible."));
+}).addOnFailureListener(e->r.erreur("Groupe introuvable."));
+}
 }

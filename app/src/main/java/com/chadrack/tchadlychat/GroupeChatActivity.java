@@ -170,10 +170,11 @@ db.collection("group_messages").document(gid).collection("messages").add(m)
 private void ouvrirMenu(){
 PopupMenu pm=new PopupMenu(this,btnMenu);
 pm.getMenu().add(0,3,0,"👥 Membres");
+if(moi.equals(admin))pm.getMenu().add(0,4,0,"✏ Renommer le groupe");
 pm.getMenu().add(0,1,0,"🚪 Quitter le groupe");
 if(moi.equals(admin))pm.getMenu().add(0,2,1,"🗑 Supprimer le groupe");
 pm.setOnMenuItemClickListener(it->{
-if(it.getItemId()==3){Intent mi=new Intent(this,GroupeMembresActivity.class);mi.putExtra("gid",gid);startActivity(mi);}else if(it.getItemId()==1){
+if(it.getItemId()==4){renommerGroupe();}else if(it.getItemId()==3){Intent mi=new Intent(this,GroupeMembresActivity.class);mi.putExtra("gid",gid);startActivity(mi);}else if(it.getItemId()==1){
 confirmer("Quitter ce groupe ?",()->Groupes.quitter(gid,moi,retour()));
 }else{
 confirmer("Supprimer le groupe pour tout le monde ?",()->Groupes.supprimer(gid,moi,retour()));
@@ -219,4 +220,19 @@ return g;
 }
 private void toast(String m){Toast.makeText(this,m,Toast.LENGTH_SHORT).show();}
 private int dp(int v){return(int)(v*getResources().getDisplayMetrics().density+0.5f);}
+private void renommerGroupe(){
+final EditText et=new EditText(this);
+et.setText(titre.getText().toString());
+et.setSingleLine(true);
+et.setSelection(et.getText().length());
+new AlertDialog.Builder(this)
+.setTitle("Nouveau nom du groupe")
+.setView(et)
+.setPositiveButton("Enregistrer",(d,w)->Groupes.renommer(gid,moi,et.getText().toString(),new Groupes.Retour(){
+@Override public void ok(){toast("Nom mis à jour.");}
+@Override public void erreur(String m){toast(m);}
+}))
+.setNegativeButton("Annuler",null)
+.show();
+}
 }
