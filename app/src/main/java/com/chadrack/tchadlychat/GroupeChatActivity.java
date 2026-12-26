@@ -1,6 +1,7 @@
 package com.chadrack.tchadlychat;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -168,10 +169,11 @@ db.collection("group_messages").document(gid).collection("messages").add(m)
 }
 private void ouvrirMenu(){
 PopupMenu pm=new PopupMenu(this,btnMenu);
+pm.getMenu().add(0,3,0,"👥 Membres");
 pm.getMenu().add(0,1,0,"🚪 Quitter le groupe");
 if(moi.equals(admin))pm.getMenu().add(0,2,1,"🗑 Supprimer le groupe");
 pm.setOnMenuItemClickListener(it->{
-if(it.getItemId()==1){
+if(it.getItemId()==3){Intent mi=new Intent(this,GroupeMembresActivity.class);mi.putExtra("gid",gid);startActivity(mi);}else if(it.getItemId()==1){
 confirmer("Quitter ce groupe ?",()->Groupes.quitter(gid,moi,retour()));
 }else{
 confirmer("Supprimer le groupe pour tout le monde ?",()->Groupes.supprimer(gid,moi,retour()));
