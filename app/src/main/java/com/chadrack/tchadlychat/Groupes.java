@@ -47,9 +47,53 @@ public static void supprimer(String gid,String moi,final Retour r){
 db().collection("groups").document(gid).get().addOnSuccessListener(d->{
 if(!d.exists()){r.erreur("Groupe introuvable.");return;}
 if(!moi.equals(d.getString("admin"))){r.erreur("Seul l'admin peut supprimer le groupe.");return;}
-db().collection("groups").document(gid).delete()
+purgerMessages(gid,()->db().collection("groups").document(gid).delete()
 .addOnSuccessListener(v->r.ok())
 .addOnFailureListener(e->r.erreur("Suppression impossible."));
 }).addOnFailureListener(e->r.erreur("Groupe introuvable."));
+}
+public static void ajouterMembre(String gid,String moi,String uid,final Retour r){
+db().collection("groups").document(gid).get().addOnSuccessListener(d->{
+if(!d.exists()){r.erreur("Groupe introuvable.");return;}
+if(!moi.equals(d.getString("admin"))){r.erreur("Seul l'admin peut ajouter.");return;}
+db().collection("groups").document(gid).update("membres",FieldValue.arrayUnion(uid))
+.addOnSuccessListener(v->r.ok())
+.addOnFailureListener(e->r.erreur("Ajout impossible."));
+}).addOnFailureListener(e->r.erreur("Groupe introuvable."));
+}
+public static void retirerMembre(String gid,String moi,String uid,final Retour r){
+db().collection("groups").document(gid).get().addOnSuccessListener(d->{
+if(!d.exists()){r.erreur("Groupe introuvable.");return;}
+if(!moi.equals(d.getString("admin"))){r.erreur("Seul l'admin peut retirer.");return;}
+if(moi.equals(uid)){r.erreur("Utilise « Quitter » pour toi-même.");return;}
+db().collection("groups").document(gid).update("membres",FieldValue.arrayRemove(uid))
+.addOnSuccessListener(v->r.ok())
+.addOnFailureListener(e->r.erreur("Retrait impossible."));
+}).addOnFailureListener(e->r.erreur("Groupe introuvable."));
+}
+public static void transfererAdmin(String gid,String moi,String uid,final Retour r){
+db().collection("groups").document(gid).get().addOnSuccessListener(d->{
+if(!d.exists()){r.erreur("Groupe introuvable.");return;}
+if(!moi.equals(d.getString("admin"))){r.erreur("Seul l'admin peut transférer.");return;}
+List<?> membres=(List<?>)d.get("membres");
+if(membres==null||!membres.contains(uid)){r.erreur("Cette personne n'est pas membre.");return;}
+db().collection("groups").document(gid).update("admin",uid)
+.addOnSuccessListener(v->r.ok())
+.addOnFailureListener(e->r.erreur("Transfert impossible."));
+}).addOnFailureListener(e->r.erreur("Groupe introuvable."));
+}
+private static void purgerMessages(final String gid,final Runnable suite){
+db().collection("group_messages").document(gid).collection("messages").get().addOnSuccessListener(s->{
+com.google.firebase.firestore.WriteBatch lot=db().batch();
+int n=0;
+for(DocumentSnapshot m:s.getDocuments()){
+lot.delete(m.getReference());
+n++;
+if(n>=400)break;
+}
+lot.commit().addOnCompleteListener(t->{
+if(s.size()>400){purgerMessages(gid,suite);}else{suite.run();}
+});
+}).addOnFailureListener(e->suite.run());
 }
 }
