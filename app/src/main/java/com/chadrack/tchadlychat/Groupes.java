@@ -49,7 +49,7 @@ if(!d.exists()){r.erreur("Groupe introuvable.");return;}
 if(!moi.equals(d.getString("admin"))){r.erreur("Seul l'admin peut supprimer le groupe.");return;}
 purgerMessages(gid,()->db().collection("groups").document(gid).delete()
 .addOnSuccessListener(v->r.ok())
-.addOnFailureListener(e->r.erreur("Suppression impossible."));
+.addOnFailureListener(e->r.erreur("Suppression impossible."))); 
 }).addOnFailureListener(e->r.erreur("Groupe introuvable."));
 }
 public static void ajouterMembre(String gid,String moi,String uid,final Retour r){
