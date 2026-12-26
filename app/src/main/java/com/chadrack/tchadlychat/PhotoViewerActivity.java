@@ -1,5 +1,7 @@
 package com.chadrack.tchadlychat;
 
+import android.widget.Toast;
+import android.widget.TextView;
 import android.app.Activity;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
