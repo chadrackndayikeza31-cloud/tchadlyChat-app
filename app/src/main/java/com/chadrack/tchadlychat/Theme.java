@@ -12,7 +12,7 @@ import java.io.File;
 public class Theme{
 private static final String PREF="tchadly_theme",CLE="mode",TAILLE="taille",FOND_COUL="fond_couleur",FOND_IMG="fond_image";
 private static SharedPreferences prefs(Context c){return c.getSharedPreferences(PREF,Context.MODE_PRIVATE);}
-public static boolean estClair(Context c){return prefs(c).getBoolean(CLE,false);}
+public static boolean estClair(Context c){return clairEffectif(c);}
 public static void definir(Context c,boolean clair){prefs(c).edit().putBoolean(CLE,clair).apply();}
 public static int fond(Context c){return estClair(c)?Color.rgb(245,247,250):Color.rgb(12,16,26);}
 public static int texte(Context c){return estClair(c)?Color.rgb(20,24,32):Color.WHITE;}
@@ -47,5 +47,14 @@ public static void appliquerApercu(Activity a,int couleur,String image){
 Drawable d=drawableFond(a,image,couleur);
 if(d==null)d=new ColorDrawable(fond(a));
 a.getWindow().setBackgroundDrawable(d);
+}
+public static int modeAuto(Context c){return prefs(c).getInt("mode_auto",0);}
+public static void definirModeAuto(Context c,int m){prefs(c).edit().putInt("mode_auto",m).apply();}
+public static boolean clairEffectif(Context c){
+int m=modeAuto(c);
+if(m==1)return false;
+if(m==2)return true;
+int nuit=c.getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+return nuit!=android.content.res.Configuration.UI_MODE_NIGHT_YES;
 }
 }
