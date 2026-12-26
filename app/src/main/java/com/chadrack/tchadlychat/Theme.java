@@ -57,4 +57,13 @@ if(m==2)return true;
 int nuit=c.getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK;
 return nuit!=android.content.res.Configuration.UI_MODE_NIGHT_YES;
 }
+public static int modeAuto(Context c){return prefs(c).getInt("mode_auto",0);}
+public static void definirModeAuto(Context c,int m){prefs(c).edit().putInt("mode_auto",m).apply();}
+public static boolean clairEffectif(Context c){
+int m=modeAuto(c);
+if(m==1)return false;
+if(m==2)return true;
+int nuit=c.getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+return nuit!=android.content.res.Configuration.UI_MODE_NIGHT_YES;
+}
 }
