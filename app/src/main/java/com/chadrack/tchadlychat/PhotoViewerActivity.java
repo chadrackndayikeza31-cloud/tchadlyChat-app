@@ -66,6 +66,22 @@ public class PhotoViewerActivity extends Activity {
                 return;
             }
 
+        TextView btnTelecharger = findViewById(R.id.btnTelecharger);
+        if (btnTelecharger != null) {
+            btnTelecharger.setOnClickListener(v -> {
+                btnTelecharger.setEnabled(false);
+                new Thread(() -> {
+                    boolean ok = Telechargement.enregistrerImage(this, imageBase64);
+                    runOnUiThread(() -> {
+                        Toast.makeText(this,
+                                ok ? "Photo enregistrée dans Images/TchadlyChat"
+                                   : "Échec du téléchargement",
+                                Toast.LENGTH_SHORT).show();
+                        btnTelecharger.setEnabled(true);
+                    });
+                }).start();
+            });
+        }
             imageView.setImageBitmap(bitmap);
             imageView.setScaleType(ImageView.ScaleType.MATRIX);
 

@@ -13,4 +13,20 @@
         android:scaleType="matrix"
         android:contentDescription="Photo" />
 
+    <TextView
+        android:id="@+id/btnTelecharger"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="20dp"
+        android:background="#CC7A1FE0"
+        android:paddingLeft="16dp"
+        android:paddingRight="16dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp"
+        android:text="⬇ Télécharger"
+        android:textColor="#FFFFFF"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
 </FrameLayout>
