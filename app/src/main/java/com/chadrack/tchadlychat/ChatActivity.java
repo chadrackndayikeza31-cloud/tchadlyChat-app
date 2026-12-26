@@ -146,6 +146,15 @@ etMessage.addTextChangedListener(new TextWatcher(){
 @Override public void afterTextChanged(Editable s){}
 });
 ajouterReponsesRapides();
+btnEnvoyer.setBackground(getResources().getDrawable(R.drawable.bouton_envoyer_rond));
+btnEnvoyer.setTextColor(android.graphics.Color.TRANSPARENT);
+btnEnvoyer.setTextSize(1);
+btnEnvoyer.setAllCaps(false);
+btnEnvoyer.setPadding(0,0,0,0);
+btnEnvoyer.setCompoundDrawablesWithIntrinsicBounds(0,0,0,0);
+android.graphics.drawable.Drawable fleche=getResources().getDrawable(R.drawable.ic_fleche_envoyer);
+btnEnvoyer.setCompoundDrawablesWithIntrinsicBounds(fleche,null,null,null);
+btnEnvoyer.setCompoundDrawablePadding(0);
 btnEnvoyer.setOnClickListener(v->{if(isRecording){arreterEnregistrement();return;}String t=etMessage.getText().toString().trim();if(t.isEmpty())commencerEnregistrement();else envoyerMessage();});
 btnImage.setOnClickListener(v->choisirMedia());
 btnEnvoyer.setOnTouchListener((vv,ev)->{if(ev.getAction()==MotionEvent.ACTION_DOWN)vv.animate().scaleX(0.9f).scaleY(0.9f).setDuration(80).start();else if(ev.getAction()==MotionEvent.ACTION_UP||ev.getAction()==MotionEvent.ACTION_CANCEL)vv.animate().scaleX(1f).scaleY(1f).setDuration(120).start();return false;});
