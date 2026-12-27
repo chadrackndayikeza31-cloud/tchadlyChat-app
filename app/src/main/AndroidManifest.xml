@@ -16,6 +16,11 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+
     <application
         android:allowBackup="true"
         android:icon="@drawable/logo_tchadlychat"
@@ -93,6 +98,7 @@
         <activity android:name=".GroupeChatActivity" android:screenOrientation="portrait" />
         <activity android:name=".GroupesActivity" android:screenOrientation="portrait" />
         <activity android:name=".GroupeMembresActivity" android:screenOrientation="portrait" />
+        <service android:name=".CallService" android:foregroundServiceType="microphone|camera" android:exported="false"/>
         <activity android:name=".CallActivity" android:exported="false" android:screenOrientation="portrait" android:showWhenLocked="true" android:turnScreenOn="true" />
     <provider android:name="androidx.core.content.FileProvider" android:authorities="com.chadrack.tchadlychat.fileprovider" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" /></provider>
     <activity android:name=".ProfileDetailsActivity" android:exported="false" android:screenOrientation="portrait" />

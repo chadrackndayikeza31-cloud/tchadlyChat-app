@@ -66,6 +66,7 @@ runOnUiThread(()->statusText.setText("En attente de l'autre personne..."));
 public void onUserJoined(int uid,int elapsed){
 runOnUiThread(()->{
 statusText.setText("En communication");
+CallService.demarrer(this,peerName,System.currentTimeMillis());
 if(centreVideo!=null)centreVideo.setVisibility(View.GONE);
 demarrerChrono();
 if(isVideo&&engine!=null){
@@ -227,6 +228,7 @@ if(finishing)return;
 finishing=true;
 handler.removeCallbacks(ringTimeout);
 arreterChrono();
+CallService.arreter(this);
 if(listener!=null){listener.remove();listener=null;}
 if(majFirestore&&callId!=null){
 db.collection("calls").document(callId).update("status","ended","endedAt",Timestamp.now());
@@ -246,6 +248,7 @@ terminer(true);
 protected void onDestroy(){
 handler.removeCallbacks(ringTimeout);
 arreterChrono();
+CallService.arreter(this);
 if(listener!=null){listener.remove();listener=null;}
 if(engine!=null){
 try{engine.leaveChannel();}catch(Exception ignored){}
@@ -318,7 +321,7 @@ retour.setText("⬅️");
 retour.setTextColor(Color.WHITE);
 retour.setTextSize(26);
 retour.setPadding(dp(8),0,dp(20),0);
-retour.setOnClickListener(v->terminer(true));
+retour.setOnClickListener(v->finish());
 entete.addView(retour);
 TextView marque=new TextView(this);
 marque.setText("");
@@ -453,7 +456,7 @@ marque.setTextSize(20);
 marque.setTypeface(null,android.graphics.Typeface.BOLD);
 marque.setBackgroundColor(Color.rgb(90,0,230));
 marque.setPadding(dp(16),dp(14),dp(16),dp(14));
-marque.setOnClickListener(v->terminer(true));
+marque.setOnClickListener(v->finish());
 col.addView(marque,new LinearLayout.LayoutParams(-1,-2));
 FrameLayout cadre=new FrameLayout(this);
 GradientDrawable anneau=new GradientDrawable();
