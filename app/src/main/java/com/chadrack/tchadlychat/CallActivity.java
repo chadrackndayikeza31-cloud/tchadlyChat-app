@@ -321,7 +321,7 @@ retour.setText("⬅️");
 retour.setTextColor(Color.WHITE);
 retour.setTextSize(26);
 retour.setPadding(dp(8),0,dp(20),0);
-retour.setOnClickListener(v->moveTaskToBack(true));
+retour.setOnClickListener(v->reduire());
 entete.addView(retour);
 TextView marque=new TextView(this);
 marque.setText("");
@@ -456,7 +456,7 @@ marque.setTextSize(20);
 marque.setTypeface(null,android.graphics.Typeface.BOLD);
 marque.setBackgroundColor(Color.rgb(90,0,230));
 marque.setPadding(dp(16),dp(14),dp(16),dp(14));
-marque.setOnClickListener(v->moveTaskToBack(true));
+marque.setOnClickListener(v->reduire());
 col.addView(marque,new LinearLayout.LayoutParams(-1,-2));
 FrameLayout cadre=new FrameLayout(this);
 GradientDrawable anneau=new GradientDrawable();
@@ -571,4 +571,23 @@ return b;
 }
 private int dp(int v){return(int)(v*getResources().getDisplayMetrics().density+0.5f);}
 private void toast(String message){Toast.makeText(this,message,Toast.LENGTH_SHORT).show();}
+private boolean enReduction=false;
+private FrameLayout miniFenetre;
+private void afficherMiniFenetre(){
+if(miniFenetre!=null)miniFenetre.setVisibility(View.VISIBLE);
+}
+private void cacherMiniFenetre(){
+if(miniFenetre!=null)miniFenetre.setVisibility(View.GONE);
+}
+private void reduire(){
+enReduction=true;
+afficherMiniFenetre();
+moveTaskToBack(true);
+}
+@Override
+protected void onResume(){
+super.onResume();
+enReduction=false;
+cacherMiniFenetre();
+}
 }
