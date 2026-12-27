@@ -246,6 +246,8 @@ terminer(true);
 }
 @Override
 protected void onDestroy(){
+CallOverlay.cacher();
+actif=null;
 handler.removeCallbacks(ringTimeout);
 arreterChrono();
 CallService.arreter(this);
@@ -582,14 +584,11 @@ if(miniFenetre!=null)miniFenetre.setVisibility(View.VISIBLE);
 private void cacherMiniFenetre(){
 if(miniFenetre!=null)miniFenetre.setVisibility(View.GONE);
 }
-private void reduire(){
-enReduction=true;
-afficherMiniFenetre();
-moveTaskToBack(true);
-}
 @Override
 protected void onResume(){
 super.onResume();
+actif=this;
+CallOverlay.cacher();
 enReduction=false;
 cacherMiniFenetre();
 }
@@ -608,7 +607,7 @@ box.setBackground(fond);
 box.setOnClickListener(v->{
 miniFenetre.setVisibility(View.GONE);
 enReduction=false;
-bringToFront();
+
 });
 TextView nom=new TextView(this);
 nom.setText(peerName);
@@ -654,4 +653,24 @@ lpMini.setMargins(0,dp(120),dp(12),0);
 root.addView(miniFenetre,lpMini);
 }
 private TextView chronoMini;
+private void reduire(){
+enReduction=true;
+if(!CallOverlay.peut(this)){
+toast("Autorise l'affichage par-dessus les autres applications.");
+startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,android.net.Uri.parse("package:"+getPackageName())));
+moveTaskToBack(true);
+return;
+}
+CallOverlay.afficher(this,peerName,debutAppel);
+moveTaskToBack(true);
+}
+private static CallActivity actif;
+public static void basculerMuetDepuisOverlay(){
+if(actif==null)return;
+actif.muted=!actif.muted;
+if(actif.engine!=null)actif.engine.muteLocalAudioStream(actif.muted);
+}
+public static void raccrocherDepuisOverlay(){
+if(actif!=null)actif.runOnUiThread(()->actif.terminer(true));
+}
 }
