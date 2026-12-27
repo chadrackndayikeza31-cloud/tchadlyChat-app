@@ -105,4 +105,13 @@ return b;
 private static int dp(Context c,int v){
 return(int)(v*c.getResources().getDisplayMetrics().density+0.5f);
 }
+public static boolean enCours(){
+return vue!=null;
+}
+public static void revenir(Context c){
+Intent i=new Intent(c,CallActivity.class);
+i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+c.startActivity(i);
+cacher();
+}
 }

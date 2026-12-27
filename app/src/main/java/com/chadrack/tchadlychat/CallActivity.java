@@ -667,16 +667,20 @@ public static void raccrocherDepuisOverlay(){
 if(actif!=null)actif.runOnUiThread(()->actif.terminer(true));
 }
 private boolean attentePermission=false;
-private void reduire(){
-if(!CallOverlay.peut(this)){
-attentePermission=true;
-toast("Autorise l'affichage par-dessus les autres applications, puis reviens ici.");
-startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,android.net.Uri.parse("package:"+getPackageName())));
-return;
-}
 attentePermission=false;
 enReduction=true;
 CallOverlay.afficher(this,peerName,debutAppel);
 moveTaskToBack(true);
+}
+private void reduire(){
+enReduction=true;
+finish();
+}
+@Override
+protected void onUserLeaveHint(){
+super.onUserLeaveHint();
+if(!finishing&&engine!=null&&CallOverlay.peut(this)){
+CallOverlay.afficher(this,peerName,debutAppel);
+}
 }
 }
