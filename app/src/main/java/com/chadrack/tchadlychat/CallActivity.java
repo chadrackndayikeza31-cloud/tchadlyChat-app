@@ -265,6 +265,7 @@ private final Runnable chronoTick=new Runnable(){
 if(debutAppel>0&&chronoView!=null){
 long s=(System.currentTimeMillis()-debutAppel)/1000L;
 long h=s/3600L,m=(s%3600L)/60L,sec=s%60L;
+if(chronoMini!=null)chronoMini.setText(String.format(java.util.Locale.ROOT,"%02d:%02d",m,sec));
 chronoView.setText(isVideo||h>0?String.format(java.util.Locale.ROOT,"%02d:%02d:%02d",h,m,sec):String.format(java.util.Locale.ROOT,"%02d:%02d",m,sec));
 handler.postDelayed(this,1000L);
 }
@@ -405,6 +406,7 @@ TextView cFin=cercle("📞",Color.rgb(220,40,50));
 cFin.setOnClickListener(v->terminer(true));
 barre.addView(bloc(cFin,etiquette("Raccrocher")));
 root.addView(barre,new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM));
+construireMiniFenetre(root);
 setContentView(root);
 }
 private TextView cercle(String icone,int couleur){
@@ -551,6 +553,7 @@ lpBarre.topMargin=dp(40);
 col.addView(barre,lpBarre);
 FrameLayout.LayoutParams lpCol=new FrameLayout.LayoutParams(-1,-1);
 root.addView(col,lpCol);
+construireMiniFenetre(root);
 setContentView(root);
 }
 private TextView bouton(String texte,int couleur,Runnable action){
@@ -590,4 +593,65 @@ super.onResume();
 enReduction=false;
 cacherMiniFenetre();
 }
+private void construireMiniFenetre(FrameLayout root){
+miniFenetre=new FrameLayout(this);
+miniFenetre.setVisibility(View.GONE);
+LinearLayout box=new LinearLayout(this);
+box.setOrientation(LinearLayout.VERTICAL);
+box.setGravity(Gravity.CENTER_HORIZONTAL);
+box.setPadding(dp(10),dp(10),dp(10),dp(10));
+GradientDrawable fond=new GradientDrawable();
+fond.setCornerRadius(dp(14));
+fond.setColor(Color.rgb(20,26,44));
+fond.setStroke(dp(2),Color.rgb(40,220,110));
+box.setBackground(fond);
+box.setOnClickListener(v->{
+miniFenetre.setVisibility(View.GONE);
+enReduction=false;
+bringToFront();
+});
+TextView nom=new TextView(this);
+nom.setText(peerName);
+nom.setTextColor(Color.WHITE);
+nom.setTextSize(13);
+nom.setTypeface(null,android.graphics.Typeface.BOLD);
+box.addView(nom);
+chronoMini=new TextView(this);
+chronoMini.setText("00:00");
+chronoMini.setTextColor(Color.rgb(40,220,110));
+chronoMini.setTextSize(12);
+box.addView(chronoMini);
+LinearLayout boutons=new LinearLayout(this);
+boutons.setOrientation(LinearLayout.HORIZONTAL);
+boutons.setGravity(Gravity.CENTER);
+boutons.setPadding(0,dp(6),0,0);
+TextView bMute=new TextView(this);
+bMute.setText("🎤");
+bMute.setTextSize(16);
+bMute.setGravity(Gravity.CENTER);
+bMute.setOnClickListener(v->{
+muted=!muted;
+if(engine!=null)engine.muteLocalAudioStream(muted);
+bMute.setText(muted?"🔇":"🎤");
+});
+boutons.addView(bMute,new LinearLayout.LayoutParams(dp(36),dp(36)));
+TextView bFin=new TextView(this);
+bFin.setText("📞");
+bFin.setTextSize(16);
+bFin.setGravity(Gravity.CENTER);
+GradientDrawable rouge=new GradientDrawable();
+rouge.setShape(GradientDrawable.OVAL);
+rouge.setColor(Color.rgb(230,40,50));
+bFin.setBackground(rouge);
+bFin.setOnClickListener(v->terminer(true));
+LinearLayout.LayoutParams lpFin=new LinearLayout.LayoutParams(dp(36),dp(36));
+lpFin.setMargins(dp(8),0,0,0);
+boutons.addView(bFin,lpFin);
+box.addView(boutons);
+miniFenetre.addView(box,new FrameLayout.LayoutParams(dp(130),-2));
+FrameLayout.LayoutParams lpMini=new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.END);
+lpMini.setMargins(0,dp(120),dp(12),0);
+root.addView(miniFenetre,lpMini);
+}
+private TextView chronoMini;
 }
