@@ -419,9 +419,9 @@ return b;
 }
 private void mettreBoutonEnvoyer(){
 if(btnEnvoyer==null||etMessage==null)return;
-if(isRecording){btnEnvoyer.setText("⏹");btnEnvoyer.setContentDescription("Arrêter l'enregistrement");}
-else if(etMessage.getText().toString().trim().isEmpty()){btnEnvoyer.setText("🎙");btnEnvoyer.setContentDescription("Enregistrer un message vocal");}
-else{btnEnvoyer.setText(editingMessageId!=null?"Modifier":"Envoyer");btnEnvoyer.setContentDescription("Envoyer le message");}
+if(isRecording){appliquerIcone(R.drawable.ic_stop_envoyer);btnEnvoyer.setContentDescription("Arrêter l'enregistrement");}
+else if(etMessage.getText().toString().trim().isEmpty()){appliquerIcone(R.drawable.ic_micro_envoyer);btnEnvoyer.setContentDescription("Enregistrer un message vocal");}
+else{appliquerIcone(R.drawable.ic_fleche_envoyer);btnEnvoyer.setContentDescription("Envoyer le message");}
 }
 private void envoyerMessage(){creerDemandeSiBesoin();
 if(firestore==null||senderUid==null||receiverUid==null)return;
@@ -2254,5 +2254,11 @@ try(java.io.OutputStream o=c.getOutputStream()){o.write(b);}
 c.getResponseCode();
 c.disconnect();
 }catch(Exception ignored){}
+}
+private void appliquerIcone(int res){
+btnEnvoyer.setText("");
+btnEnvoyer.setCompoundDrawablesWithIntrinsicBounds(res,0,0,0);
+btnEnvoyer.setGravity(android.view.Gravity.CENTER);
+btnEnvoyer.setPadding(0,0,0,0);
 }
 }
