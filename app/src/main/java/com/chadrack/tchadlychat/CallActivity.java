@@ -66,7 +66,7 @@ runOnUiThread(()->statusText.setText("En attente de l'autre personne..."));
 public void onUserJoined(int uid,int elapsed){
 runOnUiThread(()->{
 statusText.setText("En communication");
-CallService.demarrer(this,peerName,System.currentTimeMillis());
+CallService.demarrer(CallActivity.this,peerName,System.currentTimeMillis());
 if(centreVideo!=null)centreVideo.setVisibility(View.GONE);
 demarrerChrono();
 if(isVideo&&engine!=null){
