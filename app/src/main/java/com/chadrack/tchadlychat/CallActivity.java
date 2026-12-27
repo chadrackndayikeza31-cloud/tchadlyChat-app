@@ -242,7 +242,7 @@ finish();
 }
 @Override
 public void onBackPressed(){
-terminer(true);
+reduire();
 }
 @Override
 protected void onDestroy(){
@@ -588,6 +588,7 @@ if(miniFenetre!=null)miniFenetre.setVisibility(View.GONE);
 protected void onResume(){
 super.onResume();
 actif=this;
+if(attentePermission&&CallOverlay.peut(this)){attentePermission=false;toast("Permission accordée. Appuie sur ⬅ pour réduire l'appel.");}
 CallOverlay.cacher();
 enReduction=false;
 cacherMiniFenetre();
@@ -653,14 +654,6 @@ lpMini.setMargins(0,dp(120),dp(12),0);
 root.addView(miniFenetre,lpMini);
 }
 private TextView chronoMini;
-private void reduire(){
-enReduction=true;
-if(!CallOverlay.peut(this)){
-toast("Autorise l'affichage par-dessus les autres applications.");
-startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,android.net.Uri.parse("package:"+getPackageName())));
-moveTaskToBack(true);
-return;
-}
 CallOverlay.afficher(this,peerName,debutAppel);
 moveTaskToBack(true);
 }
@@ -672,5 +665,18 @@ if(actif.engine!=null)actif.engine.muteLocalAudioStream(actif.muted);
 }
 public static void raccrocherDepuisOverlay(){
 if(actif!=null)actif.runOnUiThread(()->actif.terminer(true));
+}
+private boolean attentePermission=false;
+private void reduire(){
+if(!CallOverlay.peut(this)){
+attentePermission=true;
+toast("Autorise l'affichage par-dessus les autres applications, puis reviens ici.");
+startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,android.net.Uri.parse("package:"+getPackageName())));
+return;
+}
+attentePermission=false;
+enReduction=true;
+CallOverlay.afficher(this,peerName,debutAppel);
+moveTaskToBack(true);
 }
 }
