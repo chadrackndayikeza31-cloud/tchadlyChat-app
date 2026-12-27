@@ -2263,7 +2263,6 @@ btnEnvoyer.setCompoundDrawablesWithIntrinsicBounds(res,0,0,0);
 btnEnvoyer.setGravity(android.view.Gravity.CENTER);
 btnEnvoyer.setPadding(0,0,0,0);
 }
-}
 private void afficherBarreAppel(){
 CallOverlay.cacher();
 if(layoutMessages==null||!(layoutMessages.getParent() instanceof android.view.ViewGroup))return;
