@@ -2061,9 +2061,6 @@ toast("Lecture audio impossible.");
 }
 /*@Override
 protected void onResume(){
-afficherBarreAppel();
-afficherBarreAppel();
-afficherBarreAppel();
 super.onResume();
 ui=new WeakReference<>(this);
 premierPlan=true;
@@ -2078,9 +2075,6 @@ super.onPause();
 }*/
 @Override
 protected void onResume(){
-afficherBarreAppel();
-afficherBarreAppel();
-afficherBarreAppel();
 super.onResume();
 ui=new WeakReference<>(this);
 premierPlan=true;
@@ -2266,71 +2260,5 @@ btnEnvoyer.setText("");
 btnEnvoyer.setCompoundDrawablesWithIntrinsicBounds(res,0,0,0);
 btnEnvoyer.setGravity(android.view.Gravity.CENTER);
 btnEnvoyer.setPadding(0,0,0,0);
-}
-private void afficherBarreAppel(){
-CallOverlay.cacher();
-if(layoutMessages==null||!(layoutMessages.getParent() instanceof android.view.ViewGroup))return;
-android.view.ViewGroup p=(android.view.ViewGroup)layoutMessages.getParent();
-android.view.View vieille=p.findViewWithTag("barre_appel");
-if(vieille!=null)p.removeView(vieille);
-if(!CallService.actif())return;
-android.widget.TextView barre=new android.widget.TextView(this);
-barre.setTag("barre_appel");
-barre.setText("📞 Appel en cours · touche pour revenir");
-barre.setTextColor(android.graphics.Color.WHITE);
-barre.setBackgroundColor(android.graphics.Color.rgb(40,180,95));
-barre.setGravity(android.view.Gravity.CENTER);
-barre.setPadding(dp(10),dp(8),dp(10),dp(8));
-barre.setOnClickListener(v->startActivity(CallService.intentRetour(this)));
-p.addView(barre,0);
-}
-@Override
-protected void onUserLeaveHint(){
-super.onUserLeaveHint();
-CallService.siQuitteApp(this);
-}
-private void afficherBarreAppel(){
-CallOverlay.cacher();
-if(layoutMessages==null||!(layoutMessages.getParent() instanceof android.view.ViewGroup))return;
-android.view.ViewGroup p=(android.view.ViewGroup)layoutMessages.getParent();
-android.view.View vieille=p.findViewWithTag("barre_appel");
-if(vieille!=null)p.removeView(vieille);
-if(!CallService.actif())return;
-android.widget.TextView barre=new android.widget.TextView(this);
-barre.setTag("barre_appel");
-barre.setText("📞 Appel en cours · touche pour revenir");
-barre.setTextColor(android.graphics.Color.WHITE);
-barre.setBackgroundColor(android.graphics.Color.rgb(40,180,95));
-barre.setGravity(android.view.Gravity.CENTER);
-barre.setPadding(dp(10),dp(8),dp(10),dp(8));
-barre.setOnClickListener(v->startActivity(CallService.intentRetour(this)));
-p.addView(barre,0);
-}
-@Override
-protected void onUserLeaveHint(){
-super.onUserLeaveHint();
-CallService.siQuitteApp(this);
-}
-private void afficherBarreAppel(){
-CallOverlay.cacher();
-if(layoutMessages==null||!(layoutMessages.getParent() instanceof android.view.ViewGroup))return;
-android.view.ViewGroup p=(android.view.ViewGroup)layoutMessages.getParent();
-android.view.View vieille=p.findViewWithTag("barre_appel");
-if(vieille!=null)p.removeView(vieille);
-if(!CallService.actif())return;
-android.widget.TextView barre=new android.widget.TextView(this);
-barre.setTag("barre_appel");
-barre.setText("📞 Appel en cours · touche pour revenir");
-barre.setTextColor(android.graphics.Color.WHITE);
-barre.setBackgroundColor(android.graphics.Color.rgb(40,180,95));
-barre.setGravity(android.view.Gravity.CENTER);
-barre.setPadding(dp(10),dp(8),dp(10),dp(8));
-barre.setOnClickListener(v->startActivity(CallService.intentRetour(this)));
-p.addView(barre,0);
-}
-@Override
-protected void onUserLeaveHint(){
-super.onUserLeaveHint();
-CallService.siQuitteApp(this);
 }
 }
