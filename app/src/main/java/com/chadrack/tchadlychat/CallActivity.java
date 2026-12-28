@@ -244,6 +244,7 @@ CallService.basculerHautParleur();
 btnSpeaker.setText(CallService.hautParleur()?"🔊":"🔈");
 });
 barre.addView(btnSpeaker);
+barre.addView(bouton("🔊+",Color.rgb(40,48,70),()->CallService.augmenterVolume()));
 barre.addView(bouton("📞",Color.rgb(230,40,50),()->CallService.terminer(true,"Appel terminé.")));
 LinearLayout.LayoutParams lpBarre=new LinearLayout.LayoutParams(-1,-2);
 lpBarre.topMargin=dp(40);

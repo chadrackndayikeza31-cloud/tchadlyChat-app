@@ -313,4 +313,9 @@ private void majNotif(String sous){
 NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE);
 if(nm!=null)nm.notify(NOTIF_ID,construireNotif(sous));
 }
+public static int volumeAppel=100;
+public static void augmenterVolume(){
+volumeAppel=volumeAppel>=250?100:volumeAppel+50;
+if(engine!=null)engine.adjustPlaybackSignalVolume(volumeAppel);
+}
 }
